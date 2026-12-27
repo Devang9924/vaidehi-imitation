@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useBackToClose } from './useBackToClose';
 
-/** Shared behaviour for slide-up sheets: page lock, Escape key, focus and closing motion. */
+/** Shared behaviour for slide-up sheets: back button, page lock, Escape key, focus and closing motion. */
 export function useSheet(isOpen: boolean, onClose: () => void) {
   const [isClosing, setIsClosing] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -15,6 +16,8 @@ export function useSheet(isOpen: boolean, onClose: () => void) {
     }, 230);
   }, [onClose]);
 
+  const isOnTop = useBackToClose(isOpen, close);
+
   const closeRef = useRef(close);
   useEffect(() => {
     closeRef.current = close;
@@ -28,7 +31,8 @@ export function useSheet(isOpen: boolean, onClose: () => void) {
     closeButtonRef.current?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
+      // The order form opens over the product: close only the one on top
+      if (e.key === 'Escape' && isOnTop()) closeRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -38,7 +42,7 @@ export function useSheet(isOpen: boolean, onClose: () => void) {
       document.documentElement.style.overflow = previousOverflow;
       returnFocusTo?.focus?.({ preventScroll: true });
     };
-  }, [isOpen]);
+  }, [isOpen, isOnTop]);
 
   return { isClosing, close, closeButtonRef };
 }

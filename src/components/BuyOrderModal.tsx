@@ -4,6 +4,7 @@ import type { Product, CustomerOrderForm } from '../types';
 import { formatINR, createBuyOrderWhatsAppUrl } from '../lib/whatsapp';
 import { BUSINESS_DETAILS } from '../data/business';
 import { useSheet } from '../lib/useSheet';
+import { leaveTo } from '../lib/backStack';
 import { SmartImage } from './SmartImage';
 
 interface BuyOrderModalProps {
@@ -78,11 +79,11 @@ export const BuyOrderModal: React.FC<BuyOrderModalProps> = ({
     if (typeof window !== 'undefined') {
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       if (isMobile) {
-        window.location.href = url;
+        leaveTo(url);
       } else {
         const opened = window.open(url, '_blank');
         if (!opened) {
-          window.location.href = url;
+          leaveTo(url);
         }
       }
     }

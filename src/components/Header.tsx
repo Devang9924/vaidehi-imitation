@@ -3,6 +3,8 @@ import { ArrowRight, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from '
 import { BUSINESS_DETAILS } from '../data/business';
 import type { GenderFilter, OrderMode } from '../types';
 import { createGeneralInquiryUrl } from '../lib/whatsapp';
+import { useBackToClose } from '../lib/useBackToClose';
+import { goToSection, startJump } from '../lib/backStack';
 
 interface HeaderProps {
   genderFilter: GenderFilter;
@@ -24,8 +26,6 @@ const MENU_LINKS: { label: string; target: string; gender?: GenderFilter }[] = [
   { label: 'Showroom', target: 'contact-section' },
 ];
 
-const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-
 export const Header: React.FC<HeaderProps> = ({
   genderFilter,
   setGenderFilter,
@@ -38,6 +38,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [open, setOpen] = useState<'menu' | 'search' | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  useBackToClose(open !== null, () => setOpen(null));
 
   useEffect(() => {
     if (!open) return;
@@ -54,15 +55,17 @@ export const Header: React.FC<HeaderProps> = ({
   }, [open]);
 
   const follow = (link: (typeof MENU_LINKS)[number]) => {
+    startJump(); // before the filter changes, so back restores the old one
     setOpen(null);
     if (link.gender) setGenderFilter(link.gender);
-    scrollToSection(link.target);
+    goToSection(link.target);
   };
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    startJump();
     setOpen(null);
-    scrollToSection('catalogue-section');
+    goToSection('catalogue-section');
   };
 
   return (

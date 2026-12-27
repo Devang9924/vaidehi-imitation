@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import type { Product, GenderFilter, ProductCategory, SortOption, CartItem } from './types';
 import {
   loadAllCatalogueProducts,
@@ -17,6 +17,18 @@ import {
 } from './lib/cartStore';
 import { initGlobalScrollReveal } from './lib/useScrollReveal';
 import { initPageEffects } from './lib/effects';
+import {
+  arriveOnScreen,
+  closeScreens,
+  goToSection,
+  hasOpenScreen,
+  pushPage,
+  rememberView,
+  replaceUrl,
+  savedView,
+  startJump,
+  type SavedView,
+} from './lib/backStack';
 
 // UI Components
 import { Header } from './components/Header';
@@ -157,7 +169,19 @@ function getActiveRoute(): ActiveRoute {
   return 'store';
 }
 
+/** What the back button brings back on the shop page, besides the scroll position */
+interface ShopFilters {
+  gender: GenderFilter;
+  category: ProductCategory;
+  query: string;
+  sort: SortOption;
+}
+const NO_FILTERS: ShopFilters = { gender: 'All', category: 'All', query: '', sort: 'featured' };
+const filtersFrom = (view: SavedView | null): ShopFilters => ({ ...NO_FILTERS, ...(view?.filters as Partial<ShopFilters>) });
+
 const AppRoutes: React.FC = () => {
+  // Set when the visitor comes back from WhatsApp or reloads, null on a fresh visit
+  const [arrivalView] = useState<SavedView | null>(savedView);
   // Routing state
   const [activeRoute, setActiveRoute] = useState<ActiveRoute>(getActiveRoute);
 
@@ -175,10 +199,10 @@ const AppRoutes: React.FC = () => {
   const [showSampleProducts, setShowSampleProducts] = useState<boolean>(getShowSamplesPreference());
 
   // Filter & Search state
-  const [genderFilter, setGenderFilter] = useState<GenderFilter>('All');
-  const [selectedCategory, setSelectedCategory] = useState<ProductCategory>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortOption, setSortOption] = useState<SortOption>('featured');
+  const [genderFilter, setGenderFilter] = useState<GenderFilter>(filtersFrom(arrivalView).gender);
+  const [selectedCategory, setSelectedCategory] = useState<ProductCategory>(filtersFrom(arrivalView).category);
+  const [searchQuery, setSearchQuery] = useState<string>(filtersFrom(arrivalView).query);
+  const [sortOption, setSortOption] = useState<SortOption>(filtersFrom(arrivalView).sort);
 
   // Customer modal states
   const [selectedProductDetails, setSelectedProductDetails] = useState<Product | null>(null);
@@ -232,6 +256,48 @@ const AppRoutes: React.FC = () => {
       validateCartAgainstProducts(allProducts);
     }
   }, [allProducts]);
+
+  // Back returns to the same place on the page; a newly opened page starts at the top
+  const pendingScroll = useRef<number | null>(arrivalView?.scrollY ?? null);
+  const [returnCount, setReturnCount] = useState(0);
+  useLayoutEffect(() => {
+    if (pendingScroll.current === null) return;
+    // The page is still too short to scroll down until the products are in
+    if (activeRoute === 'store' && isLoading && pendingScroll.current > 0) return;
+    window.scrollTo({ top: pendingScroll.current, behavior: 'instant' });
+    pendingScroll.current = null;
+  }, [activeRoute, isLoading, returnCount]);
+
+  const shopFilters = useRef<ShopFilters>(NO_FILTERS);
+  useLayoutEffect(() => {
+    shopFilters.current = { gender: genderFilter, category: selectedCategory, query: searchQuery, sort: sortOption };
+  }, [genderFilter, selectedCategory, searchQuery, sortOption]);
+
+  const closeShopScreens = () => {
+    setSelectedProductDetails(null);
+    setSelectedProductImageIndex(0);
+    setBuyProduct(null);
+    setIsCartOpen(false);
+  };
+
+  useEffect(
+    () =>
+      rememberView(
+        () => ({ filters: shopFilters.current }),
+        (view) => {
+          const filters = filtersFrom(view);
+          setGenderFilter(filters.gender);
+          setSelectedCategory(filters.category);
+          setSearchQuery(filters.query);
+          setSortOption(filters.sort);
+          closeShopScreens(); // a product in the address opens again below
+          pendingScroll.current = view?.scrollY ?? 0;
+          setActiveRoute(getActiveRoute());
+          setReturnCount((n) => n + 1);
+        }
+      ),
+    []
+  );
 
   // Listen to browser location changes (history / hash)
   useEffect(() => {
@@ -348,10 +414,16 @@ const AppRoutes: React.FC = () => {
     }
   }, [activeRoute, selectedProductDetails]);
 
-  const navigateTo = (path: string) => {
-    window.history.pushState(null, '', path);
+  const navigateTo = (path: string, options?: { replace?: boolean }) => {
+    if (path === window.location.pathname) {
+      closeScreens();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    pendingScroll.current = 0;
+    pushPage(path, options);
+    closeShopScreens();
     setActiveRoute(getActiveRoute());
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Load products from repository
@@ -375,12 +447,18 @@ const AppRoutes: React.FC = () => {
     void refreshProducts();
   }, [refreshProducts]);
 
+  const isProductOpen = useRef(false);
+  useLayoutEffect(() => {
+    isProductOpen.current = selectedProductDetails !== null;
+  }, [selectedProductDetails]);
+
   // Deep-linking: Automatically open individual product details modal if URL has ?product=CODE
   useEffect(() => {
     if (activeRoute !== 'store') return;
 
     const syncProductFromUrl = () => {
-      if (typeof window === 'undefined') return;
+      // Coming back to a product that is still open: keep the photo the customer is on
+      if (typeof window === 'undefined' || isProductOpen.current) return;
 
       const params = new URLSearchParams(window.location.search);
       const queryParam = params.get('product') || params.get('code') || params.get('p') || params.get('id');
@@ -404,6 +482,8 @@ const AppRoutes: React.FC = () => {
         });
 
         if (found) {
+          // From a shared link or Google: back leaves straight away, the X shows the shop
+          if (!hasOpenScreen()) arriveOnScreen();
           setSelectedProductDetails(found);
           if (imgParam) {
             const parsedIdx = parseInt(imgParam, 10);
@@ -433,18 +513,13 @@ const AppRoutes: React.FC = () => {
     setSelectedProductDetails(product);
     const imgIdx = initialImageIndex ?? 0;
     setSelectedProductImageIndex(imgIdx);
-    if (typeof window !== 'undefined') {
-      const imgParam = imgIdx > 0 ? `&img=${imgIdx}` : '';
-      const newUrl = `${window.location.pathname}?product=${encodeURIComponent(product.code)}${imgParam}`;
-      window.history.replaceState(null, '', newUrl);
-    }
   };
 
   const handleCloseProductDetails = () => {
     setSelectedProductDetails(null);
     setSelectedProductImageIndex(0);
     if (typeof window !== 'undefined' && window.location.search.includes('product=')) {
-      window.history.replaceState(null, '', window.location.pathname);
+      replaceUrl(window.location.pathname);
     }
   };
 
@@ -538,12 +613,10 @@ const AppRoutes: React.FC = () => {
     });
   }, [allProducts, genderFilter, selectedCategory, searchQuery, sortOption]);
 
-  const scrollToCatalogue = () => {
-    const el = document.getElementById('catalogue-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToCatalogue = () => goToSection('catalogue-section');
 
   const handleSelectCategoryFromShowcase = (category: ProductCategory) => {
+    startJump(); // before the filters change, so back restores them
     setGenderFilter('All');
     setSearchQuery('');
     setSelectedCategory(category);
@@ -551,6 +624,7 @@ const AppRoutes: React.FC = () => {
   };
 
   const handleSelectGenderFromShowcase = (gender: GenderFilter) => {
+    startJump();
     setGenderFilter(gender);
     setSelectedCategory('All');
     setSearchQuery('');
@@ -584,7 +658,8 @@ const AppRoutes: React.FC = () => {
         settings={storeSettings}
         onNavigate={navigateTo}
         onOrderSuccess={(orderNumber) => {
-          navigateTo(`/order-confirmation?order=${encodeURIComponent(orderNumber)}`);
+          // The bag is empty now, so back should lead to the shop, not to checkout
+          navigateTo(`/order-confirmation?order=${encodeURIComponent(orderNumber)}`, { replace: true });
         }}
         onBackToShopping={() => navigateTo('/')}
       />

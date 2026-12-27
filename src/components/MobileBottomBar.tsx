@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Gem, Home, LayoutGrid, MapPin, MessageCircle, ShoppingBag } from 'lucide-react';
 import { createGeneralInquiryUrl } from '../lib/whatsapp';
+import { goToSection } from '../lib/backStack';
 import type { OrderMode } from '../types';
 
 interface MobileBottomBarProps {
@@ -53,7 +54,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ orderMode = 'w
         <button
           key={id}
           type="button"
-          onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+          onClick={() => goToSection(id)}
           className={`nav-item tap ${activeId === id ? 'is-on' : ''}`}
           aria-current={activeId === id ? 'true' : undefined}
         >

@@ -18,6 +18,7 @@ import {
 import type { Order, OrderStatus, PaymentEnvironment } from '../../types';
 import { fetchAllOrdersForAdmin, updateOrderStatus, getOrderPaymentEnvironment } from '../../lib/orderService';
 import { formatINR } from '../../lib/whatsapp';
+import { useBackToClose } from '../../lib/useBackToClose';
 
 export const AdminOrdersList: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -27,6 +28,7 @@ export const AdminOrdersList: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [envFilter, setEnvFilter] = useState<string>('all');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  useBackToClose(selectedOrder !== null, () => setSelectedOrder(null));
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 

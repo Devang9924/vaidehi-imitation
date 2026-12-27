@@ -20,6 +20,7 @@ import {
   updateCategoryInStore,
   deleteCategoryFromStore,
 } from '../../lib/categoryStore';
+import { useBackToClose } from '../../lib/useBackToClose';
 
 interface AdminCategoryManagerProps {
   products: Product[];
@@ -62,6 +63,10 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
     category: JewelleryCategory;
     assignedProducts: Product[];
   } | null>(null);
+
+  useBackToClose(isFormOpen, () => handleCloseForm());
+  useBackToClose(deleteDialog !== null, () => setDeleteDialog(null));
+  useBackToClose(conflictWarning !== null, () => setConflictWarning(null));
 
   // Load categories
   const fetchCategories = useCallback(async () => {

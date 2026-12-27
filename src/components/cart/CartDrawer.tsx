@@ -21,6 +21,7 @@ import {
   selectAllCartItems
 } from '../../lib/cartStore';
 import { formatINR } from '../../lib/whatsapp';
+import { useBackToClose } from '../../lib/useBackToClose';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onProceedToCheckout,
   onContinueShopping,
 }) => {
+  useBackToClose(isOpen, onClose);
   const [internalItems, setInternalItems] = useState<CartItem[]>(() => propsItems || getCartItems());
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[75] overflow-hidden" role="dialog" aria-modal="true">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity animate-fade-in"

@@ -2,6 +2,7 @@ import React from 'react';
 import { MapPin, Phone, MessageCircle, Clock, ShieldCheck, ArrowUp } from 'lucide-react';
 import { BUSINESS_DETAILS, CATEGORIES_LIST } from '../data/business';
 import { createGeneralInquiryUrl } from '../lib/whatsapp';
+import { goToSection, pushPage, startJump } from '../lib/backStack';
 import type { ProductCategory } from '../types';
 import { InstagramIcon } from './icons/InstagramIcon';
 
@@ -23,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({
     if (onNavigate) {
       onNavigate(path);
     } else {
-      window.history.pushState(null, '', path);
+      pushPage(path);
       window.dispatchEvent(new PopStateEvent('popstate'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -107,9 +108,9 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   key={cat}
                   onClick={() => {
+                    startJump();
                     onSelectCategory(cat);
-                    const el = document.getElementById('catalogue-section');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    goToSection('catalogue-section');
                   }}
                   className="text-left text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors py-0.5 truncate cursor-pointer"
                 >

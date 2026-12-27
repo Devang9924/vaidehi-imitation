@@ -14,6 +14,7 @@ import {
 import type { Product, StoreSettings } from '../../types';
 import { isSupabaseConfigured, signOutAdmin, getCurrentAdminUser, onAdminSignedOut } from '../../lib/supabase';
 import { startIdleSignOut } from '../../lib/adminSession';
+import { useBackToClose } from '../../lib/useBackToClose';
 import { addProductToStore, updateProductInStore, deleteProductFromStore } from '../../lib/productStore';
 import { AdminLogin } from './AdminLogin';
 import { AdminProductList } from './AdminProductList';
@@ -82,6 +83,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       stopIdle();
     };
   }, [isSupabase, isAuthenticated]);
+
+  // Back from any admin tab or form returns to the product list
+  useBackToClose(isAuthenticated && currentTab !== 'list', () => {
+    setEditingProduct(null);
+    setCurrentTab('list');
+  });
 
   const handleSignOut = async () => {
     if (isSupabase) {

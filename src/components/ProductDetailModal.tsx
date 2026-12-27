@@ -9,6 +9,8 @@ import {
 } from '../lib/whatsapp';
 import { FALLBACK_IMAGE } from '../lib/image';
 import { useSheet } from '../lib/useSheet';
+import { useBackToClose } from '../lib/useBackToClose';
+import { replaceUrl } from '../lib/backStack';
 import { PhotoSlider, scrollToPhoto } from './PhotoSlider';
 
 interface ProductDetailModalProps {
@@ -50,12 +52,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     setIsPhotoOnly((prev) => !prev);
     requestAnimationFrame(() => scrollToPhoto(galleryRef.current, index, 'instant'));
   };
+  useBackToClose(Boolean(product) && isPhotoOnly, togglePhotoOnly);
 
   // Keep the address in step with the chosen photo, so shared links and refresh open it
   useEffect(() => {
     if (!product) return;
     const imgParam = activeImageIndex > 0 ? `&img=${activeImageIndex}` : '';
-    window.history.replaceState(null, '', `${window.location.pathname}?product=${encodeURIComponent(product.code)}${imgParam}`);
+    replaceUrl(`${window.location.pathname}?product=${encodeURIComponent(product.code)}${imgParam}`);
   }, [product, activeImageIndex]);
 
   if (!product) return null;
@@ -170,10 +173,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           )}
           <button
             type="button"
-            onClick={() => {
-              onClose();
-              onBuyNow(product, selectedImageUrl, activeImageIndex);
-            }}
+            // The product stays open underneath, so back from the order returns to it
+            onClick={() => onBuyNow(product, selectedImageUrl, activeImageIndex)}
             className="lux-btn lux-wine flex-[1.6] !px-3"
           >
             Buy now
