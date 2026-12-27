@@ -40,23 +40,23 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
     >
       {/* 1. Official Showroom Contact Cards */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <MapPin className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <MapPin className="w-5 h-5 text-[#7A1830]" />
           <h2>1. Official Showroom Details</h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           
           {/* Card: Physical Showroom */}
-          <div className="bg-[#FFF8F9] rounded-2xl p-5 border border-[#F5D8E0] space-y-3 flex flex-col justify-between">
+          <div className="bg-[#FAF4EA] rounded-2xl p-5 border border-[#F4D9A0] space-y-3 flex flex-col justify-between">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-white border border-[#F0C9D3] text-[#8B4F58] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#F4D9A0] text-[#7A1830] flex items-center justify-center">
                 <MapPin className="w-5 h-5" />
               </div>
-              <h3 className="font-heading font-bold text-base text-[#1F1A1C]">
+              <h3 className="font-heading font-bold text-base text-[#302218]">
                 Showroom Address
               </h3>
-              <p className="text-xs text-[#5A4E53] leading-relaxed">
+              <p className="text-xs text-[#5B4632] leading-relaxed">
                 <strong>{BUSINESS_DETAILS.brandName}</strong><br />
                 {BUSINESS_DETAILS.address.line1},<br />
                 {BUSINESS_DETAILS.address.landmark},<br />
@@ -69,7 +69,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
               href={BUSINESS_DETAILS.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B4F58] hover:text-[#9E5863] underline pt-2"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A1830] hover:text-[#611225] underline pt-2"
             >
               <Navigation className="w-3.5 h-3.5" />
               <span>Get Directions on Google Maps</span>
@@ -77,25 +77,25 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Card: Direct Support Contacts */}
-          <div className="bg-[#FFF8F9] rounded-2xl p-5 border border-[#F5D8E0] space-y-3 flex flex-col justify-between">
+          <div className="bg-[#FAF4EA] rounded-2xl p-5 border border-[#F4D9A0] space-y-3 flex flex-col justify-between">
             <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-white border border-[#F0C9D3] text-emerald-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#F4D9A0] text-emerald-600 flex items-center justify-center">
                 <MessageCircle className="w-5 h-5" />
               </div>
-              <h3 className="font-heading font-bold text-base text-[#1F1A1C]">
+              <h3 className="font-heading font-bold text-base text-[#302218]">
                 Proprietor & Direct Phone
               </h3>
-              <div className="text-xs space-y-1.5 text-[#5A4E53]">
+              <div className="text-xs space-y-1.5 text-[#5B4632]">
                 <div>
-                  <strong className="block text-[#1F1A1C]">Proprietor:</strong>
+                  <strong className="block text-[#302218]">Proprietor:</strong>
                   <span>{BUSINESS_DETAILS.ownerName}</span>
                 </div>
                 <div>
-                  <strong className="block text-[#1F1A1C]">WhatsApp Support:</strong>
-                  <span className="font-mono text-sm font-semibold text-[#8B4F58]">{BUSINESS_DETAILS.formattedPhone}</span>
+                  <strong className="block text-[#302218]">WhatsApp Support:</strong>
+                  <span className="font-mono text-sm font-semibold text-[#7A1830]">{BUSINESS_DETAILS.formattedPhone}</span>
                 </div>
                 <div>
-                  <strong className="block text-[#1F1A1C]">Showroom Hours:</strong>
+                  <strong className="block text-[#302218]">Showroom Hours:</strong>
                   <span>Mon–Sat: 9:30 AM – 8:30 PM | Sun: 10:00 AM – 7:00 PM</span>
                 </div>
               </div>
@@ -113,7 +113,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
               </a>
               <a
                 href={`tel:${BUSINESS_DETAILS.whatsappPhone}`}
-                className="py-2 px-3 rounded-xl border border-[#B76E79] text-[#8B4F58] hover:bg-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
+                className="py-2 px-3 rounded-xl border border-[#C8792C] text-[#7A1830] hover:bg-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call Store</span>
@@ -126,20 +126,20 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
 
       {/* 2. Interactive Direct Inquiry Form */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <Send className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <Send className="w-5 h-5 text-[#7A1830]" />
           <h2>2. Send an Instant Inquiry on WhatsApp</h2>
         </div>
-        <p className="text-xs text-[#5A4E53]">
+        <p className="text-xs text-[#5B4632]">
           Fill in your details below to generate a pre-formatted message and chat directly with <strong>{BUSINESS_DETAILS.ownerName}</strong> on WhatsApp:
         </p>
 
-        <form onSubmit={handleFormSubmit} className="bg-[#FFF8F9] rounded-2xl p-5 border border-[#F5D8E0] space-y-4">
+        <form onSubmit={handleFormSubmit} className="bg-[#FAF4EA] rounded-2xl p-5 border border-[#F4D9A0] space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
             <div className="space-y-1">
-              <label htmlFor="customer-name" className="block text-xs font-medium text-[#1F1A1C]">
-                Your Name <span className="text-[#8B4F58]">*</span>
+              <label htmlFor="customer-name" className="block text-xs font-medium text-[#302218]">
+                Your Name <span className="text-[#7A1830]">*</span>
               </label>
               <input
                 id="customer-name"
@@ -148,12 +148,12 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Radhika Patel"
-                className="w-full px-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs text-[#1F1A1C] focus:outline-hidden focus:border-[#8B4F58]"
+                className="w-full px-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs text-[#302218] focus:outline-hidden focus:border-[#7A1830]"
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="customer-phone" className="block text-xs font-medium text-[#1F1A1C]">
+              <label htmlFor="customer-phone" className="block text-xs font-medium text-[#302218]">
                 Mobile / WhatsApp Number
               </label>
               <input
@@ -162,21 +162,21 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="e.g. 98765 43210"
-                className="w-full px-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs text-[#1F1A1C] focus:outline-hidden focus:border-[#8B4F58]"
+                className="w-full px-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs text-[#302218] focus:outline-hidden focus:border-[#7A1830]"
               />
             </div>
 
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="category-interest" className="block text-xs font-medium text-[#1F1A1C]">
+            <label htmlFor="category-interest" className="block text-xs font-medium text-[#302218]">
               Jewellery Category of Interest
             </label>
             <select
               id="category-interest"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs text-[#1F1A1C] focus:outline-hidden focus:border-[#8B4F58]"
+              className="w-full px-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs text-[#302218] focus:outline-hidden focus:border-[#7A1830]"
             >
               <option value="All">General Catalogue Inquiry</option>
               {CATEGORIES_LIST.map((cat) => (
@@ -188,7 +188,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="inquiry-message" className="block text-xs font-medium text-[#1F1A1C]">
+            <label htmlFor="inquiry-message" className="block text-xs font-medium text-[#302218]">
               Your Question or Custom Requirement
             </label>
             <textarea
@@ -197,7 +197,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
               value={formData.message}
               onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               placeholder="e.g. Looking for a bridal choker set in maroon Kundan for a December wedding, or checking bangle size 2.6 availability."
-              className="w-full px-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs text-[#1F1A1C] focus:outline-hidden focus:border-[#8B4F58] resize-none"
+              className="w-full px-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs text-[#302218] focus:outline-hidden focus:border-[#7A1830] resize-none"
             />
           </div>
 
@@ -213,36 +213,36 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = ({ onNavigate }) => {
 
       {/* 3. Frequently Asked Questions */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <HelpCircle className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <HelpCircle className="w-5 h-5 text-[#7A1830]" />
           <h2>3. Frequently Asked Questions</h2>
         </div>
 
         <div className="space-y-3 text-xs">
           
-          <div className="bg-[#FFF8F9] p-4 rounded-xl border border-[#F5D8E0] space-y-1">
-            <h4 className="font-semibold text-[#1F1A1C]">
+          <div className="bg-[#FAF4EA] p-4 rounded-xl border border-[#F4D9A0] space-y-1">
+            <h4 className="font-semibold text-[#302218]">
               Q. Can I visit your showroom in Dhasa Junction directly?
             </h4>
-            <p className="text-[#5A4E53]">
+            <p className="text-[#5B4632]">
               Yes, absolutely! We welcome local customers and visitors from across Botad, Gadhada, Bhavnagar, and Amreli districts to try on our bridal sets, Kundan chokers, and Rajputi kadas in person. We are located right on Dhasa Railway Station Road, near Bank of Baroda.
             </p>
           </div>
 
-          <div className="bg-[#FFF8F9] p-4 rounded-xl border border-[#F5D8E0] space-y-1">
-            <h4 className="font-semibold text-[#1F1A1C]">
+          <div className="bg-[#FAF4EA] p-4 rounded-xl border border-[#F4D9A0] space-y-1">
+            <h4 className="font-semibold text-[#302218]">
               Q. How do I order jewellery online through this website?
             </h4>
-            <p className="text-[#5A4E53]">
+            <p className="text-[#5B4632]">
               Browse our catalogue, click on any design to view details, and click "Order via WhatsApp". An automated order message with the product code and price will open directly in your WhatsApp, where you can confirm details and arrange courier delivery.
             </p>
           </div>
 
-          <div className="bg-[#FFF8F9] p-4 rounded-xl border border-[#F5D8E0] space-y-1">
-            <h4 className="font-semibold text-[#1F1A1C]">
+          <div className="bg-[#FAF4EA] p-4 rounded-xl border border-[#F4D9A0] space-y-1">
+            <h4 className="font-semibold text-[#302218]">
               Q. Can I request video calls to inspect bridal sets before ordering?
             </h4>
-            <p className="text-[#5A4E53]">
+            <p className="text-[#5B4632]">
               Yes! You can request a WhatsApp video call with Akshaysinh Kher during showroom hours to see the shine, finish, and flexibility of any bridal jewellery set live.
             </p>
           </div>

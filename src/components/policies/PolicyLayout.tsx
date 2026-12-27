@@ -54,10 +54,10 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
   }, [currentPath]);
 
   return (
-    <div className="min-h-screen bg-[#FFF8F9] text-[#1F1A1C] flex flex-col font-sans-clean antialiased selection:bg-[#F2C0CE] selection:text-[#1F1A1C]">
+    <div className="min-h-screen bg-[#FAF4EA] text-[#302218] flex flex-col font-sans-clean antialiased selection:bg-[#F4D9A0] selection:text-[#302218]">
       
       {/* Top Brand Header */}
-      <header className="bg-white/95 backdrop-blur-md border-b border-[#F5D8E0] sticky top-0 z-30 shadow-2xs">
+      <header className="bg-white/95 backdrop-blur-md border-b border-[#F4D9A0] sticky top-0 z-30 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
             
@@ -66,14 +66,14 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('/')}
-                className="p-2 -ml-2 rounded-xl text-[#6E6267] hover:text-[#1F1A1C] hover:bg-[#FFF0F3] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                className="p-2 -ml-2 rounded-xl text-[#5B4632] hover:text-[#302218] hover:bg-[#FAF4EA] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
                 title="Return to jewellery store"
               >
-                <ArrowLeft className="w-4 h-4 text-[#8B4F58]" />
+                <ArrowLeft className="w-4 h-4 text-[#7A1830]" />
                 <span className="hidden sm:inline">Back to Store</span>
               </button>
 
-              <div className="h-6 w-px bg-[#F5D8E0] hidden sm:block" />
+              <div className="h-6 w-px bg-[#F4D9A0] hidden sm:block" />
 
               <button
                 type="button"
@@ -81,15 +81,15 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
                 className="flex items-center gap-2.5 text-left cursor-pointer group"
               >
                 <img
-                  src="/logo.png"
+                  src="/logo-160.webp"
                   alt="Vaidehi Imitation Logo"
                   className="w-9 h-9 rounded-full object-cover shrink-0 border border-[#D4A373] shadow-xs group-hover:scale-105 transition-transform"
                 />
                 <div>
-                  <span className="font-heading font-bold text-base sm:text-lg text-[#1F1A1C] block leading-tight">
+                  <span className="font-heading font-bold text-base sm:text-lg text-[#302218] block leading-tight">
                     {BUSINESS_DETAILS.brandName}
                   </span>
-                  <span className="text-[10px] text-[#8B4F58] font-medium tracking-wide">
+                  <span className="text-[10px] text-[#7A1830] font-medium tracking-wide">
                     Dhasa Junction, Gujarat
                   </span>
                 </div>
@@ -110,7 +110,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
               </a>
               <a
                 href={`tel:${BUSINESS_DETAILS.whatsappPhone}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#B76E79] text-[#8B4F58] hover:bg-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#C8792C] text-[#7A1830] hover:bg-white text-xs font-semibold transition-colors"
                 title="Call showroom"
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -123,34 +123,34 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
       </header>
 
       {/* Hero Banner for Policy */}
-      <section className="bg-gradient-to-b from-white via-[#FFF5F7] to-[#FFF8F9] border-b border-[#F5D8E0] py-8 sm:py-12">
+      <section className="bg-gradient-to-b from-white via-[#FAF4EA] to-[#FAF4EA] border-b border-[#F4D9A0] py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-xs text-[#8E8085] mb-4" aria-label="Breadcrumb">
+          <nav className="flex items-center gap-1.5 text-xs text-[#75614D] mb-4" aria-label="Breadcrumb">
             <button
               onClick={() => onNavigate('/')}
-              className="hover:text-[#8B4F58] transition-colors cursor-pointer"
+              className="hover:text-[#7A1830] transition-colors cursor-pointer"
             >
               Home
             </button>
             <ChevronRight className="w-3 h-3 text-[#D4A373]" />
-            <span className="text-[#8B4F58] font-medium">Customer Policies</span>
+            <span className="text-[#7A1830] font-medium">Customer Policies</span>
             <ChevronRight className="w-3 h-3 text-[#D4A373]" />
-            <span className="text-[#1F1A1C] font-semibold truncate">{title}</span>
+            <span className="text-[#302218] font-semibold truncate">{title}</span>
           </nav>
 
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F3] border border-[#F5B8C7] text-[#8B4F58] text-xs font-semibold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4EA] border border-[#F4D9A0] text-[#7A1830] text-xs font-semibold uppercase tracking-wider mb-3">
               <span>{badge}</span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-4xl text-[#1F1A1C] font-bold tracking-tight">
+            <h1 className="font-heading text-2xl sm:text-4xl text-[#302218] font-bold tracking-tight">
               {title}
             </h1>
-            <p className="text-xs sm:text-base text-[#6E6267] mt-2 font-light leading-relaxed">
+            <p className="text-xs sm:text-base text-[#5B4632] mt-2 font-light leading-relaxed">
               {subtitle}
             </p>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-[#8E8085] mt-4 pt-3 border-t border-[#F5D8E0]/70">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#75614D] mt-4 pt-3 border-t border-[#F4D9A0]/70">
               <span>
                 <strong>Store:</strong> {BUSINESS_DETAILS.brandName} (Prop. {BUSINESS_DETAILS.ownerName})
               </span>
@@ -173,8 +173,8 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
             <div className="sticky top-24 space-y-6">
               
               {/* Policies Navigation Card */}
-              <div className="bg-white rounded-2xl p-5 border border-[#F5D8E0] shadow-2xs space-y-3">
-                <h3 className="font-heading text-sm font-bold text-[#1F1A1C] uppercase tracking-wider">
+              <div className="bg-white rounded-2xl p-5 border border-[#F4D9A0] shadow-2xs space-y-3">
+                <h3 className="font-heading text-sm font-bold text-[#302218] uppercase tracking-wider">
                   Store Policies
                 </h3>
                 <nav className="space-y-1">
@@ -188,15 +188,15 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
                         onClick={() => onNavigate(item.path)}
                         className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
                           isActive
-                            ? 'bg-[#8B4F58] text-white shadow-xs font-semibold'
-                            : 'text-[#5A4E53] hover:bg-[#FFF0F3] hover:text-[#8B4F58]'
+                            ? 'bg-[#7A1830] text-white shadow-xs font-semibold'
+                            : 'text-[#5B4632] hover:bg-[#FAF4EA] hover:text-[#7A1830]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate">
-                          <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#ECC8AF]' : 'text-[#8B4F58]'}`} />
+                          <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F4D9A0]' : 'text-[#7A1830]'}`} />
                           <span className="truncate">{item.title}</span>
                         </div>
-                        <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-[#D8CFD2]'}`} />
+                        <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-[#F0DFC6]'}`} />
                       </button>
                     );
                   })}
@@ -204,23 +204,23 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
               </div>
 
               {/* Showroom Direct Contact Card */}
-              <div className="bg-[#FFF0F3] rounded-2xl p-5 border border-[#F5B8C7] space-y-4">
-                <div className="flex items-center gap-2 text-[#8B4F58]">
+              <div className="bg-[#FAF4EA] rounded-2xl p-5 border border-[#F4D9A0] space-y-4">
+                <div className="flex items-center gap-2 text-[#7A1830]">
                   <MapPin className="w-4 h-4 shrink-0" />
-                  <h4 className="font-heading font-bold text-sm text-[#1F1A1C]">
+                  <h4 className="font-heading font-bold text-sm text-[#302218]">
                     Showroom Assistance
                   </h4>
                 </div>
-                <p className="text-xs text-[#5A4E53] leading-relaxed">
+                <p className="text-xs text-[#5B4632] leading-relaxed">
                   Have a question about orders, custom bridal sizing, or payment confirmation? We are available directly on WhatsApp.
                 </p>
                 <div className="space-y-2 text-xs pt-1">
-                  <div className="flex items-center gap-2 text-[#1F1A1C] font-medium">
-                    <span className="text-[#8B4F58]">Proprietor:</span>
+                  <div className="flex items-center gap-2 text-[#302218] font-medium">
+                    <span className="text-[#7A1830]">Proprietor:</span>
                     <span>{BUSINESS_DETAILS.ownerName}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[#1F1A1C] font-medium">
-                    <span className="text-[#8B4F58]">WhatsApp:</span>
+                  <div className="flex items-center gap-2 text-[#302218] font-medium">
+                    <span className="text-[#7A1830]">WhatsApp:</span>
                     <span>{BUSINESS_DETAILS.formattedPhone}</span>
                   </div>
                 </div>
@@ -242,7 +242,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({
           <article className="lg:col-span-8 order-1 lg:order-2 space-y-6">
             
             {/* Injected Policy Document Content */}
-            <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#F5D8E0] shadow-2xs space-y-8 text-left leading-relaxed text-sm text-[#4A3E43]">
+            <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#F4D9A0] shadow-2xs space-y-8 text-left leading-relaxed text-sm text-[#6B2033]">
               {children}
             </div>
 

@@ -1,169 +1,95 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, MessageCircle, ArrowRight, ShieldCheck, Gem } from 'lucide-react';
-import { BUSINESS_DETAILS } from '../data/business';
+import { MessageCircle, ArrowRight, Sparkle } from 'lucide-react';
 import { createGeneralInquiryUrl } from '../lib/whatsapp';
-import { InstagramIcon } from './icons/InstagramIcon';
 
 interface HeroProps {
   onShopClick: () => void;
   isReady?: boolean;
 }
 
+// left %, bottom %, size, duration, delay, sideways drift
+const GOLD_DUST = [
+  [8, 34, 5, 9, 0, 26], [19, 58, 4, 11, 2.5, -18], [31, 40, 6, 10, 5, 20], [44, 66, 4, 12, 1.2, -24], [56, 38, 5, 9.5, 3.8, 18],
+  [67, 60, 7, 11, 6.2, -20], [78, 44, 4, 10, 0.8, 22], [88, 64, 5, 12, 4.4, -26], [94, 36, 6, 9, 7, -14],
+];
+
+const STRIP_WORDS = [
+  'Kundan choker sets', 'Traditional necklaces', 'Free size kadali', 'Mangalsutra', 'Pendant sets', 'Dhasa showroom open 7 days', 'Order on WhatsApp',
+];
+
 export const Hero: React.FC<HeroProps> = ({ onShopClick, isReady: isReadyProp }) => {
-  const [internalReady, setInternalReady] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return true;
-    }
-    return false;
-  });
+  const [internalReady, setInternalReady] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
   useEffect(() => {
-    // Safety fallback: if isReadyProp is undefined or loader callback is delayed,
-    // ensure hero is always fully visible after 1100ms
-    const fallbackTimer = setTimeout(() => {
-      setInternalReady(true);
-    }, 1100);
-
+    // Safety net: show the hero even if the loader callback is late
+    const fallbackTimer = setTimeout(() => setInternalReady(true), 1100);
     return () => clearTimeout(fallbackTimer);
   }, []);
 
-  const isRevealed = isReadyProp !== undefined ? (isReadyProp || internalReady) : internalReady;
+  const active = isReadyProp || internalReady ? 'is-active' : '';
 
   return (
-    <section className="relative overflow-hidden bg-[#FAF4EA] pt-6 pb-12 sm:pt-8 sm:pb-16 lg:pt-12 lg:pb-20 border-b border-[#F4D9A0]/60">
-      {/* Subtle warm champagne-gold ambient backdrops - 100% stationary */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#F4D9A0]/25 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="absolute bottom-6 left-6 w-80 h-80 bg-[#C8792C]/10 rounded-full blur-3xl pointer-events-none -z-0" />
+    <>
+      <section id="home" className="hero-stage" aria-label="Vaidehi Imitation">
+        <div className={`hero-photo hero-image-entrance editorial-reveal-mask is-revealed ${active}`}>
+          <img
+            src="/images/bridal-hero.webp"
+            alt="Bride wearing a kundan choker set with jhumkas and maang tikka"
+            className="object-[45%_0] lg:object-[center_12%] editorial-zoom-settle"
+            loading="eager"
+            fetchPriority="high"
+          />
+        </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* Left Column: Headlines & Call to Actions (Smooth Entrance from Left) */}
-          <div className={`lg:col-span-7 text-left space-y-5 sm:space-y-6 hero-text-entrance ${isRevealed ? 'is-active' : ''}`}>
-            
-            {/* Top Badges */}
-            <div className="flex flex-wrap items-center gap-2 hero-stagger-item hero-stagger-badges">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F4D9A0] text-[#7A1830] text-xs font-semibold tracking-wide uppercase shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#C8792C]" />
-                <span>Dhasa Junction, Gujarat</span>
-              </span>
-              <a
-                href={BUSINESS_DETAILS.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F4D9A0] text-[#5B4632] text-xs font-semibold hover:border-[#C8792C] hover:text-[#7A1830] transition-all pressable shadow-2xs"
-              >
-                <InstagramIcon className="w-3.5 h-3.5 text-[#7A1830]" />
-                <span>{BUSINESS_DETAILS.instagramFollowersText}</span>
-              </a>
-            </div>
+        <div className="gold-dust absolute inset-0 pointer-events-none" aria-hidden="true">
+          {GOLD_DUST.map(([left, bottom, size, duration, delay, drift]) => (
+            <i
+              key={left}
+              style={{ left: `${left}%`, bottom: `${bottom}%`, '--s': `${size}px`, '--d': `${duration}s`, '--w': `${delay}s`, '--x': `${drift}px` } as React.CSSProperties}
+            />
+          ))}
+        </div>
 
-            {/* Main Headline (Heading appears first in staggered sequence) */}
-            <div className="space-y-2 hero-stagger-item hero-stagger-heading">
-              <h1 className="font-heading text-3xl min-[360px]:text-4xl sm:text-5xl lg:text-6xl text-[#302218] leading-[1.12] font-semibold tracking-tight">
-                Traditional & Bridal <br />
-                <span className="text-rose-gold-gradient italic font-bold">
-                  Imitation Jewellery
-                </span>
+        <div className="hero-leave absolute z-10 inset-x-3.5 bottom-[98px] sm:bottom-8 sm:right-auto sm:w-[460px] sm:left-8 lg:bottom-auto lg:top-1/2 lg:left-[max(2rem,calc(50%-40rem))] lg:w-[min(44%,34rem)]">
+          <div className={`hero-text-entrance lg:-mt-28 ${active}`}>
+            <div className="glass-wine rounded-[2rem] p-5 sm:p-7 lg:p-9">
+              <h1 className="hero-stagger-item hero-stagger-heading font-heading font-semibold text-[clamp(2.1rem,10.4vw,2.7rem)] lg:text-6xl leading-[1.04] tracking-tight">
+                Traditional &amp; Bridal Imitation Jewellery
               </h1>
-              
-              {/* Delicate Gold Flourish Line */}
-              <div className="w-24 sm:w-32 h-0.5 bg-gradient-to-r from-[#7A1830] via-[#C8792C] to-transparent animate-ornament-draw" />
-            </div>
-
-            {/* Concise, Attractive Hero Text */}
-            <div className="space-y-2 max-w-xl hero-stagger-item hero-stagger-text">
-              <p className="text-sm min-[360px]:text-base sm:text-lg text-[#302218] font-medium leading-relaxed">
-                Discover beautiful necklaces, earrings, bangles, rings and traditional jewellery for every occasion.
+              <p className="hero-stagger-item hero-stagger-text mt-2 mb-4 lg:my-5 text-[14.5px] lg:text-lg text-[#fdf1e2]">
+                Necklaces, kadali, pendants and more for every occasion.
               </p>
-              <p className="text-xs sm:text-sm text-[#5B4632] leading-relaxed font-light">
-                Owned by <strong>{BUSINESS_DETAILS.ownerName}</strong> at <strong>{BUSINESS_DETAILS.brandName}</strong>. Explore bridal Kundan choker sets, temple ornaments, and men's traditional kadas with direct showroom pricing and personal WhatsApp video previews.
-              </p>
-            </div>
-
-            {/* Working Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1 hero-stagger-item hero-stagger-actions">
-              <button
-                type="button"
-                onClick={onShopClick}
-                className="px-7 py-3.5 rounded-full btn-burgundy-primary font-semibold text-xs min-[360px]:text-sm flex items-center justify-center gap-2 group cursor-pointer shadow-md"
-              >
-                <span>Browse Catalogue</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-
-              <a
-                href={createGeneralInquiryUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3.5 rounded-full btn-champagne-outline font-semibold text-xs min-[360px]:text-sm flex items-center justify-center gap-2 shadow-2xs"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Inquire on WhatsApp</span>
-              </a>
-            </div>
-
-            {/* Quick Micro-Reassurance Strip */}
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-[#5B4632] hero-stagger-item hero-stagger-reassurance">
-              <div className="flex items-center gap-1.5">
-                <Gem className="w-4 h-4 text-[#C8792C]" />
-                <span>Premium Micro-Gold Polish</span>
+              <div className="hero-stagger-item hero-stagger-actions flex gap-2.5">
+                <button type="button" onClick={onShopClick} className="lux-btn lux-wine flex-1 !px-3">
+                  <span>See designs</span>
+                  <ArrowRight />
+                </button>
+                <a href={createGeneralInquiryUrl()} target="_blank" rel="noopener noreferrer" className="lux-btn lux-clear flex-1 !px-3">
+                  <MessageCircle />
+                  <span>WhatsApp</span>
+                </a>
               </div>
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                <span>100% Quality Inspected</span>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Right Column: Priority One Bridal Model Photograph (Smooth Entrance from Right) */}
-          <div className={`lg:col-span-5 relative hero-image-entrance ${isRevealed ? 'is-active' : ''}`}>
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              
-              {/* Outer Decorative Champagne-Gold Glow */}
-              <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-[#F4D9A0] via-[#C8792C]/30 to-[#7A1830]/40 blur-lg pointer-events-none hero-glow-entrance" />
-              
-              {/* Main Card with Bridal Reveal, Editorial Mask & Gold Light Sweep */}
-              <div className="relative rounded-[2rem] overflow-hidden bg-white border-2 border-[#F4D9A0] shadow-xl gold-sweep-container group animate-bridal-reveal editorial-reveal-mask is-revealed">
-                
-                {/* Bridal Model Image Container: Mobile-Optimized Object Position */}
-                <div className="overflow-hidden bg-[#FAF4EA]">
-                  <img
-                    src="/images/bridal-hero.jpg"
-                    alt="South Asian Bridal Model wearing Traditional Vaidehi Imitation Jewellery"
-                    className="w-full h-[380px] sm:h-[460px] lg:h-[540px] object-cover object-[center_12%] transform transition-transform duration-700 ease-out group-hover:scale-103 editorial-zoom-settle"
-                    loading="eager"
-                  />
-                </div>
-                
-                {/* Editorial Floating Badge on Bridal Photo */}
-                <div className="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 border border-[#F4D9A0] shadow-lg flex items-center justify-between">
-                  <div className="text-left min-w-0 pr-2">
-                    <span className="block text-[9px] min-[360px]:text-[10px] font-bold tracking-widest uppercase text-[#7A1830]">
-                      Bridal Signature Collection
-                    </span>
-                    <span className="font-heading text-sm min-[360px]:text-base font-semibold text-[#302218] truncate block">
-                      Handcrafted Kundan & Polki Sets
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onShopClick}
-                    className="p-2 sm:p-2.5 rounded-full bg-[#FAF4EA] hover:bg-[#F4D9A0] text-[#7A1830] transition-all pressable shrink-0 cursor-pointer border border-[#F4D9A0]"
-                    aria-label="View bridal catalogue"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-              </div>
-
             </div>
           </div>
+        </div>
+      </section>
 
+      <div className="marquee bg-[#4a0c1c] text-[#F4D9A0] py-3.5" aria-hidden="true">
+        <div>
+          {[0, 1].map((copy) => (
+            <span key={copy} className="flex">
+              {STRIP_WORDS.map((word) => (
+                <span key={word} className="flex items-center gap-5 pr-5 font-heading text-lg whitespace-nowrap">
+                  {word}
+                  <Sparkle className="w-3 h-3 fill-current text-[#C8792C]" />
+                </span>
+              ))}
+            </span>
+          ))}
         </div>
       </div>
-    </section>
+    </>
   );
 };

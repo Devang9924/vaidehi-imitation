@@ -84,14 +84,17 @@ describe('Vaidehi Imitation - Premium Bridal Homepage Redesign Test Suite', () =
     const posContact = storefrontPart.indexOf('<ContactSection');
     const posFooter = storefrontPart.indexOf('<Footer');
 
+    const posNewArrivals = storefrontPart.indexOf('<NewArrivals');
+
     assert.ok(posHeader !== -1, 'Header must be present');
     assert.ok(posHero > posHeader, 'Hero must be after Header');
-    assert.ok(posTrust > posHero, 'TrustHighlights must be after Hero');
-    assert.ok(posFeatured > posTrust, 'FeaturedCarousel must be after TrustHighlights');
-    assert.ok(posShopByCat > posFeatured, 'ShopByCategory must be after FeaturedCarousel');
-    assert.ok(posCategoryNav > posShopByCat, 'CategoryNav (Discover Handcrafted Elegance) must be after ShopByCategory');
+    assert.ok(posShopByCat > posHero, 'ShopByCategory must be directly after Hero');
+    assert.ok(posNewArrivals > posShopByCat, 'NewArrivals must be after ShopByCategory');
+    assert.ok(posCategoryNav > posNewArrivals, 'CategoryNav must be after NewArrivals');
     assert.ok(posProductGrid > posCategoryNav, 'ProductGrid must be after CategoryNav');
-    assert.ok(posCurated > posProductGrid, 'CuratedSelectionSection must be after ProductGrid');
+    assert.ok(posFeatured > posProductGrid, 'FeaturedCarousel must be after ProductGrid');
+    assert.ok(posTrust > posFeatured, 'TrustHighlights must be after FeaturedCarousel');
+    assert.ok(posCurated > posTrust, 'CuratedSelectionSection must be after TrustHighlights');
     assert.ok(posPersonal > posCurated, 'PersonalAssistanceSection must be after CuratedSelectionSection');
     assert.ok(posContact > posPersonal, 'ContactSection must be after PersonalAssistanceSection');
     assert.ok(posFooter > posContact, 'Footer must be after ContactSection');

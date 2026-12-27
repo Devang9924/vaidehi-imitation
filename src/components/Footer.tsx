@@ -35,17 +35,17 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="bg-[#1C1618] text-[#D8CFD2] pt-14 pb-28 sm:pb-12 border-t border-[#3A2D32]">
+    <footer className="bg-[#3F0A18] text-[#F0DFC6] pt-14 pb-28 sm:pb-12 border-t border-[#6B2033]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Footer Grid: 4 Balanced Columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-12 border-b border-[#3A2D32] text-left">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-12 border-b border-[#6B2033] text-left">
           
           {/* 1. Brand Info (4 cols) */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4">
             <div className="flex items-center space-x-3">
               <img
-                src="/logo.png"
+                src="/logo-160.webp"
                 alt="Vaidehi Imitation Logo"
                 className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D4A373]/50 shadow-2xs"
               />
@@ -59,7 +59,7 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#B3A6AB] leading-relaxed max-w-sm font-light">
+            <p className="text-xs sm:text-sm text-[#DCC3A4] leading-relaxed max-w-sm font-light">
               Showroom in Dhasa Junction specializing in bridal jewellery, Kundan sets, bangles, and men's traditional kadas. Managed by <strong>{BUSINESS_DETAILS.ownerName}</strong>.
             </p>
 
@@ -68,7 +68,7 @@ export const Footer: React.FC<FooterProps> = ({
                 href={BUSINESS_DETAILS.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-[#2C2326] hover:bg-[#C13584] text-white flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-full bg-[#54101F] hover:bg-[#C13584] text-white flex items-center justify-center transition-colors"
                 title="Follow on Instagram"
                 aria-label="Instagram"
               >
@@ -79,7 +79,7 @@ export const Footer: React.FC<FooterProps> = ({
                 href={createGeneralInquiryUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-[#2C2326] hover:bg-emerald-600 text-white flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-full bg-[#54101F] hover:bg-emerald-600 text-white flex items-center justify-center transition-colors"
                 title="Message on WhatsApp"
                 aria-label="WhatsApp"
               >
@@ -88,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({
 
               <a
                 href={`tel:${BUSINESS_DETAILS.whatsappPhone}`}
-                className="w-9 h-9 rounded-full bg-[#2C2326] hover:bg-[#B76E79] text-white flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-full bg-[#54101F] hover:bg-[#C8792C] text-white flex items-center justify-center transition-colors"
                 title="Call Store"
                 aria-label="Phone"
               >
@@ -111,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({
                     const el = document.getElementById('catalogue-section');
                     if (el) el.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="text-left text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors py-0.5 truncate cursor-pointer"
+                  className="text-left text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors py-0.5 truncate cursor-pointer"
                 >
                   • {cat}
                 </button>
@@ -130,7 +130,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="/privacy-policy"
                   onClick={(e) => handlePolicyClick('/privacy-policy', e)}
-                  className="text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors block py-0.5"
+                  className="text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors block py-0.5"
                 >
                   Privacy Policy
                 </a>
@@ -139,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="/terms-and-conditions"
                   onClick={(e) => handlePolicyClick('/terms-and-conditions', e)}
-                  className="text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors block py-0.5"
+                  className="text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors block py-0.5"
                 >
                   Terms & Conditions
                 </a>
@@ -148,7 +148,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="/shipping-policy"
                   onClick={(e) => handlePolicyClick('/shipping-policy', e)}
-                  className="text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors block py-0.5"
+                  className="text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors block py-0.5"
                 >
                   Shipping & Delivery
                 </a>
@@ -157,7 +157,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="/cancellation-refund-policy"
                   onClick={(e) => handlePolicyClick('/cancellation-refund-policy', e)}
-                  className="text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors block py-0.5"
+                  className="text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors block py-0.5"
                 >
                   Cancellation & Refund
                 </a>
@@ -166,7 +166,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="/payment-policy"
                   onClick={(e) => handlePolicyClick('/payment-policy', e)}
-                  className="text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors block py-0.5"
+                  className="text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors block py-0.5"
                 >
                   Payment Policy
                 </a>
@@ -175,7 +175,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="/contact-us"
                   onClick={(e) => handlePolicyClick('/contact-us', e)}
-                  className="text-[#B3A6AB] hover:text-[#ECC8AF] transition-colors block py-0.5"
+                  className="text-[#DCC3A4] hover:text-[#F4D9A0] transition-colors block py-0.5"
                 >
                   Contact Us
                 </a>
@@ -188,7 +188,7 @@ export const Footer: React.FC<FooterProps> = ({
             <h4 className="font-heading text-base font-semibold text-white tracking-wide">
               Showroom Contact
             </h4>
-            <div className="text-xs space-y-2.5 text-[#B3A6AB]">
+            <div className="text-xs space-y-2.5 text-[#DCC3A4]">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#D4A373] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">
@@ -201,9 +201,9 @@ export const Footer: React.FC<FooterProps> = ({
                   {BUSINESS_DETAILS.formattedPhone} ({BUSINESS_DETAILS.ownerName})
                 </a>
               </div>
-              <div className="flex items-start gap-2 pt-1 border-t border-[#3A2D32]/60">
+              <div className="flex items-start gap-2 pt-1 border-t border-[#6B2033]/60">
                 <Clock className="w-4 h-4 text-[#D4A373] shrink-0 mt-0.5" />
-                <div className="text-[11px] text-[#A6999E]">
+                <div className="text-[11px] text-[#DCC3A4]">
                   <div>Mon - Sat: 9:30 AM – 8:30 PM</div>
                   <div>Sun: 10:00 AM – 7:00 PM</div>
                 </div>
@@ -214,7 +214,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom Bar: Clean Copyright, No Developer Demo */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8E8085]">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#75614D]">
           <div className="text-center sm:text-left">
             <span>
               © {CURRENT_YEAR} {BUSINESS_DETAILS.brandName} • Proprietary Showroom of {BUSINESS_DETAILS.ownerName}. All rights reserved.

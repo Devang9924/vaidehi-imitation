@@ -1,5 +1,5 @@
 {
-  "name": "Vaidehi Imitation Dhasa",
+  "name": "Vaidehi Imitation",
   "short_name": "Vaidehi Imitation",
   "icons": [
     {
@@ -23,8 +23,8 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#FCECEF",
-  "background_color": "#FFF8F9",
+  "theme_color": "#FAF4EA",
+  "background_color": "#FAF4EA",
   "display": "standalone",
   "start_url": "/"
 }

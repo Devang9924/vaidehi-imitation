@@ -48,13 +48,13 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F9] text-[#1F1A1C] flex flex-col antialiased">
+    <div className="min-h-screen bg-[#FAF4EA] text-[#302218] flex flex-col antialiased">
       {/* Top Header */}
-      <header className="bg-white border-b border-[#F5D8E0]">
+      <header className="bg-white border-b border-[#F4D9A0]">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <button
             onClick={handleBack}
-            className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-[#FFF0F3] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+            className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-[#FAF4EA] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Store</span>
@@ -62,11 +62,11 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
           <div className="flex items-center gap-2">
             <img
-              src="/logo.png"
+              src="/logo-160.webp"
               alt="Vaidehi Imitation Logo"
               className="w-8 h-8 rounded-full object-cover shrink-0 border border-[#D4A373] shadow-xs"
             />
-            <span className="font-heading font-bold text-sm sm:text-base text-[#1F1A1C]">
+            <span className="font-heading font-bold text-sm sm:text-base text-[#302218]">
               Vaidehi Imitation
             </span>
           </div>
@@ -77,7 +77,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
 
       {/* Main Content */}
       <main className="flex-1 max-w-2xl mx-auto w-full p-4 sm:p-6 my-6">
-        <div className="bg-white rounded-3xl border border-[#F5D8E0] shadow-sm p-6 sm:p-8 space-y-6 text-center animate-fade-in-up">
+        <div className="bg-white rounded-3xl border border-[#F4D9A0] shadow-sm p-6 sm:p-8 space-y-6 text-center animate-fade-in-up">
           
           {/* Success Icon */}
           <div className="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center mx-auto text-emerald-600 shadow-xs">
@@ -85,31 +85,31 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
           </div>
 
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[#8B4F58]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#7A1830]">
               Order Successfully Registered
             </span>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F1A1C] mt-1">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#302218] mt-1">
               Thank You for Your Order!
             </h1>
-            <p className="text-xs sm:text-sm text-[#6E6267] mt-2 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5B4632] mt-2 max-w-md mx-auto leading-relaxed">
               We have received your order details and are preparing your jewellery for dispatch from our Dhasa Junction showroom.
             </p>
           </div>
 
           {/* Reference Pill */}
-          <div className="bg-[#FFF8F9] border border-[#F0C9D3] rounded-2xl p-4 text-center space-y-1">
-            <span className="text-[11px] text-[#8B4F58] font-bold block uppercase tracking-wider">
+          <div className="bg-[#FAF4EA] border border-[#F4D9A0] rounded-2xl p-4 text-center space-y-1">
+            <span className="text-[11px] text-[#7A1830] font-bold block uppercase tracking-wider">
               Order Reference Number
             </span>
-            <span className="font-mono text-lg sm:text-xl font-bold text-[#1F1A1C]">
+            <span className="font-mono text-lg sm:text-xl font-bold text-[#302218]">
               {order ? order.order_number : activeOrderNumber || 'VI-ORD-PROCESSING'}
             </span>
           </div>
 
           {/* Order Details Summary if available */}
           {order && (
-            <div className="border border-gray-100 rounded-2xl p-4 text-left space-y-3 bg-[#FDF9FA] text-xs">
-              <h3 className="font-heading font-bold text-sm text-[#1F1A1C] border-b border-gray-200 pb-2 flex items-center justify-between">
+            <div className="border border-gray-100 rounded-2xl p-4 text-left space-y-3 bg-[#FAF4EA] text-xs">
+              <h3 className="font-heading font-bold text-sm text-[#302218] border-b border-gray-200 pb-2 flex items-center justify-between">
                 <span>Order Summary</span>
                 <span className="text-[11px] font-normal text-gray-500">
                   {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
@@ -120,16 +120,16 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
                 {order.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between items-center text-gray-700">
                     <span className="truncate pr-2">
-                      {item.product_name} <span className="text-[#8B4F58] font-mono">({item.product_code})</span> x{item.quantity}
+                      {item.product_name} <span className="text-[#7A1830] font-mono">({item.product_code})</span> x{item.quantity}
                     </span>
                     <span className="font-semibold shrink-0">{formatINR(item.subtotal)}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="border-t border-gray-200 pt-2 flex justify-between font-bold text-sm text-[#1F1A1C]">
+              <div className="border-t border-gray-200 pt-2 flex justify-between font-bold text-sm text-[#302218]">
                 <span>Total Amount:</span>
-                <span className="text-[#8B4F58]">{formatINR(order.total)}</span>
+                <span className="text-[#7A1830]">{formatINR(order.total)}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600">
@@ -178,7 +178,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
           <div className="space-y-2 pt-2">
             <button
               onClick={handleBack}
-              className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white text-xs sm:text-sm font-semibold transition-all hover:brightness-105 shadow-xs cursor-pointer"
+              className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white text-xs sm:text-sm font-semibold transition-all hover:brightness-105 shadow-xs cursor-pointer"
             >
               Continue Browsing Catalogue
             </button>
@@ -187,7 +187,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({
           {/* Customer Support Information */}
           <div className="pt-3 border-t border-gray-100 space-y-1.5 text-[11px] text-gray-600">
             <div className="flex items-center justify-center gap-1.5 text-gray-700 font-medium">
-              <Phone className="w-3.5 h-3.5 text-[#8B4F58]" />
+              <Phone className="w-3.5 h-3.5 text-[#7A1830]" />
               <span>Showroom Contact & Support: +91 96875 99517</span>
             </div>
             <div className="flex items-center justify-center gap-1.5 text-gray-500">

@@ -120,11 +120,11 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-14 h-14 rounded-xl bg-white border border-[#F0C9D3] shrink-0 p-0.5 flex items-center justify-center overflow-hidden">
                   <img
-                    src={product.images[0] || '/images/sample-necklace-1.jpg'}
+                    src={product.images[0] || '/images/sample-necklace-1.webp'}
                     alt={product.name}
                     className="w-full h-full object-contain object-center"
                     onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.jpg';
+                      (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.webp';
                     }}
                   />
                 </div>

@@ -143,7 +143,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
             <div className="flex items-center space-x-2">
               <img
-                src="/logo.png"
+                src="/logo-160.webp"
                 alt="Vaidehi Imitation Logo"
                 className="w-8 h-8 rounded-full object-cover shrink-0 border border-[#D4A373] shadow-xs"
               />

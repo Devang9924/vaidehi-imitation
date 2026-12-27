@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from 'react';
 import type { Product, GenderFilter, ProductCategory, SortOption, CartItem } from './types';
 import {
   loadAllCatalogueProducts,
@@ -16,6 +16,7 @@ import {
   subscribeToCart,
 } from './lib/cartStore';
 import { initGlobalScrollReveal } from './lib/useScrollReveal';
+import { initPageEffects } from './lib/effects';
 
 // UI Components
 import { Header } from './components/Header';
@@ -23,6 +24,7 @@ import { Hero } from './components/Hero';
 import { TrustHighlights } from './components/TrustHighlights';
 import { FeaturedCarousel } from './components/FeaturedCarousel';
 import { ShopByCategory } from './components/ShopByCategory';
+import { NewArrivals } from './components/NewArrivals';
 import { CategoryNav } from './components/CategoryNav';
 import { ProductGrid } from './components/ProductGrid';
 import { CuratedSelectionSection } from './components/CuratedSelectionSection';
@@ -36,20 +38,18 @@ import { PageEntranceLoader } from './components/PageEntranceLoader';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { BuyOrderModal } from './components/BuyOrderModal';
 import { CartDrawer } from './components/cart/CartDrawer';
-import { CheckoutPage } from './components/checkout/CheckoutPage';
-import { OrderConfirmationPage } from './components/checkout/OrderConfirmationPage';
-import { CheckoutErrorPage } from './components/checkout/CheckoutErrorPage';
-import { AdminPage } from './components/admin/AdminPage';
 
-// Policy Pages
-import {
-  PrivacyPolicyPage,
-  TermsConditionsPage,
-  ShippingPolicyPage,
-  CancellationRefundPolicyPage,
-  PaymentPolicyPage,
-  ContactUsPage,
-} from './components/policies';
+// Loaded only when someone opens these pages, so the shop itself starts faster
+const CheckoutPage = lazy(() => import('./components/checkout/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const OrderConfirmationPage = lazy(() => import('./components/checkout/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })));
+const CheckoutErrorPage = lazy(() => import('./components/checkout/CheckoutErrorPage').then((m) => ({ default: m.CheckoutErrorPage })));
+const AdminPage = lazy(() => import('./components/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const PrivacyPolicyPage = lazy(() => import('./components/policies').then((m) => ({ default: m.PrivacyPolicyPage })));
+const TermsConditionsPage = lazy(() => import('./components/policies').then((m) => ({ default: m.TermsConditionsPage })));
+const ShippingPolicyPage = lazy(() => import('./components/policies').then((m) => ({ default: m.ShippingPolicyPage })));
+const CancellationRefundPolicyPage = lazy(() => import('./components/policies').then((m) => ({ default: m.CancellationRefundPolicyPage })));
+const PaymentPolicyPage = lazy(() => import('./components/policies').then((m) => ({ default: m.PaymentPolicyPage })));
+const ContactUsPage = lazy(() => import('./components/policies').then((m) => ({ default: m.ContactUsPage })));
 
 export type ActiveRoute =
   | 'store'
@@ -157,7 +157,7 @@ function getActiveRoute(): ActiveRoute {
   return 'store';
 }
 
-export const App: React.FC = () => {
+const AppRoutes: React.FC = () => {
   // Routing state
   const [activeRoute, setActiveRoute] = useState<ActiveRoute>(getActiveRoute);
 
@@ -197,8 +197,12 @@ export const App: React.FC = () => {
 
   // Initialize luxury scroll-triggered animations observer
   useEffect(() => {
-    const cleanup = initGlobalScrollReveal();
-    return cleanup;
+    const stopReveal = initGlobalScrollReveal();
+    const stopEffects = initPageEffects();
+    return () => {
+      stopReveal();
+      stopEffects();
+    };
   }, []);
 
   // Fetch store settings on mount
@@ -540,7 +544,16 @@ export const App: React.FC = () => {
   };
 
   const handleSelectCategoryFromShowcase = (category: ProductCategory) => {
+    setGenderFilter('All');
+    setSearchQuery('');
     setSelectedCategory(category);
+    scrollToCatalogue();
+  };
+
+  const handleSelectGenderFromShowcase = (gender: GenderFilter) => {
+    setGenderFilter(gender);
+    setSelectedCategory('All');
+    setSearchQuery('');
     scrollToCatalogue();
   };
 
@@ -621,15 +634,19 @@ export const App: React.FC = () => {
 
   // Customer-facing storefront
   return (
-    <div className="min-h-screen bg-[#FAF4EA] text-[#302218] flex flex-col font-sans-clean antialiased overflow-x-hidden w-full relative">
+    <div className="min-h-screen bg-[#FAF4EA] text-[#302218] flex flex-col font-sans-clean antialiased overflow-x-clip w-full relative">
 
       {/* Page Refresh & Initial Entrance Luxury Animation */}
+      <div className="scroll-line" aria-hidden="true" />
       <PageEntranceLoader onComplete={() => setIsHeroReady(true)} />
 
       {/* 1. Existing header and announcement bar */}
       <Header
         genderFilter={genderFilter}
-        setGenderFilter={setGenderFilter}
+        setGenderFilter={(gender) => {
+          setGenderFilter(gender);
+          setSelectedCategory('All');
+        }}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         orderMode={storeSettings.order_mode}
@@ -639,22 +656,26 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 pb-20 sm:pb-0">
+      <main className="flex-1">
 
         {/* 2. New premium bridal-model hero section */}
         <Hero onShopClick={scrollToCatalogue} isReady={isHeroReady} />
 
-        {/* 3. Trust and benefit highlights */}
-        <TrustHighlights />
+        {/* 3. Women / men and categories, with live counts */}
+        <ShopByCategory
+          products={allProducts}
+          isLoading={isLoading}
+          onSelectCategory={handleSelectCategoryFromShowcase}
+          onSelectGender={handleSelectGenderFromShowcase}
+        />
 
-        {/* 4. Featured Collection carousel with 12 distinct jewellery images rotating automatically */}
-        <FeaturedCarousel onShopClick={scrollToCatalogue} />
+        {/* 4. Newest products, swipe */}
+        <NewArrivals products={allProducts} onViewDetails={handleOpenProductDetails} />
 
-        {/* 5. Shop by Category */}
-        <ShopByCategory onSelectCategory={handleSelectCategoryFromShowcase} />
-
-        {/* 6. Discover Handcrafted Elegance / catalogue introduction & filters */}
+        {/* 5-6. Catalogue: one wrapper, so the category bar can stay on top of the whole product list */}
+        <div className="field-light">
         <CategoryNav
+          products={allProducts}
           genderFilter={genderFilter}
           setGenderFilter={setGenderFilter}
           selectedCategory={selectedCategory}
@@ -668,7 +689,6 @@ export const App: React.FC = () => {
           onResetFilters={handleResetFilters}
         />
 
-        {/* 7. Product filters and the complete existing product catalogue */}
         <ProductGrid
           products={filteredProducts}
           isLoading={isLoading}
@@ -681,9 +701,16 @@ export const App: React.FC = () => {
           orderMode={storeSettings.order_mode}
           onAddToCart={handleAddToCart}
         />
+        </div>
 
-        {/* 8. Curated Selection */}
-        <CuratedSelectionSection onShopClick={scrollToCatalogue} />
+        <div className="field-light">
+          {/* 7. Showcase slider */}
+          <FeaturedCarousel onShopClick={scrollToCatalogue} />
+
+          {/* 8. Trust and quality */}
+          <TrustHighlights />
+          <CuratedSelectionSection onShopClick={scrollToCatalogue} />
+        </div>
 
         {/* 9. Personal Assistance */}
         <PersonalAssistanceSection />
@@ -743,5 +770,17 @@ export const App: React.FC = () => {
     </div>
   );
 };
+
+export const App: React.FC = () => (
+  <Suspense
+    fallback={
+      <div className="min-h-screen grid place-items-center bg-[#FAF4EA]" role="status">
+        <img src="/logo-160.webp" alt="Loading" className="w-16 h-16 rounded-full animate-pulse" />
+      </div>
+    }
+  >
+    <AppRoutes />
+  </Suspense>
+);
 
 export default App;

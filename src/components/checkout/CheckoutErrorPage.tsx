@@ -79,13 +79,13 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
   const waUrl = 'https://wa.me/91' + BUSINESS_DETAILS.whatsappPhone + '?text=' + encodeURIComponent(waText);
 
   return (
-    <div className="min-h-screen bg-[#FFF8F9] text-[#1F1A1C] flex flex-col antialiased">
+    <div className="min-h-screen bg-[#FAF4EA] text-[#302218] flex flex-col antialiased">
       {/* Top Header */}
-      <header className="bg-white border-b border-[#F5D8E0] sticky top-0 z-30">
+      <header className="bg-white border-b border-[#F4D9A0] sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <button
             onClick={handleReturnToCheckout}
-            className="flex items-center gap-1.5 text-xs text-[#8B4F58] font-semibold hover:underline cursor-pointer"
+            className="flex items-center gap-1.5 text-xs text-[#7A1830] font-semibold hover:underline cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Checkout</span>
@@ -93,11 +93,11 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
 
           <div className="flex items-center gap-2">
             <img
-              src="/logo.png"
+              src="/logo-160.webp"
               alt="Vaidehi Imitation Logo"
               className="w-7 h-7 rounded-full object-cover shrink-0 border border-[#D4A373] shadow-xs"
             />
-            <span className="font-heading font-bold text-sm text-[#1F1A1C]">
+            <span className="font-heading font-bold text-sm text-[#302218]">
               Vaidehi Imitation
             </span>
           </div>
@@ -111,7 +111,7 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
 
       {/* Main Content */}
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8 sm:py-12 flex flex-col justify-center">
-        <div className="bg-white rounded-3xl border border-[#F5D8E0] p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white rounded-3xl border border-[#F4D9A0] p-6 sm:p-8 shadow-sm space-y-6">
 
           {/* Status Icon & Title */}
           <div className="text-center space-y-2">
@@ -119,19 +119,19 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
               <AlertTriangle className="w-8 h-8" />
             </div>
 
-            <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#1F1A1C] pt-2">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#302218] pt-2">
               {isPaymentFailure ? 'Payment Could Not Be Completed' : 'Checkout Interrupted'}
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#6E6267] max-w-md mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5B4632] max-w-md mx-auto leading-relaxed">
               We were unable to finalize your order due to an issue during the checkout process. Don't worry—your shopping bag and address are safe.
             </p>
           </div>
 
           {/* Error Details Box */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#FFF8F9] border border-[#F5B8C7] space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF4EA] border border-[#F4D9A0] space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8B4F58]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A1830]">
                 Error Details
               </span>
               {errorInfo?.code && (
@@ -141,11 +141,11 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
               )}
             </div>
 
-            <p className="text-xs sm:text-sm text-[#3E3236] font-medium leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6B2033] font-medium leading-relaxed">
               {errorMessage}
             </p>
 
-            <p className="text-[11px] text-gray-500 pt-1 border-t border-[#F5D8E0]/60">
+            <p className="text-[11px] text-gray-500 pt-1 border-t border-[#F4D9A0]/60">
               {isPaymentFailure
                 ? 'If any amount was debited by your bank or UPI app, it will be automatically reversed by your payment provider within 2-3 business days.'
                 : 'Please verify the details on the checkout form and try again.'}
@@ -168,7 +168,7 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
             {/* Primary: Back to Checkout */}
             <button
               onClick={handleReturnToCheckout}
-              className="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-105 active:scale-98 transition-all cursor-pointer pressable"
+              className="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-105 active:scale-98 transition-all cursor-pointer pressable"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Back to Checkout & Try Again</span>
@@ -188,7 +188,7 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
             {/* Secondary: Return to Cart */}
             <button
               onClick={handleGoToShopping}
-              className="w-full py-2.5 px-4 rounded-full bg-white border border-[#E8C2CC] text-[#8B4F58] text-xs font-semibold hover:bg-[#FFF5F8] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-white border border-[#F4D9A0] text-[#7A1830] text-xs font-semibold hover:bg-[#FAF4EA] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Return to Shopping Bag & Jewellery</span>
@@ -197,7 +197,7 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
 
           {/* Showroom Help & Assistance */}
           <div className="pt-4 border-t border-gray-100 text-center space-y-2.5">
-            <p className="text-[11px] font-semibold text-[#6E6267]">
+            <p className="text-[11px] font-semibold text-[#5B4632]">
               Need direct help placing this order? Contact our showroom team:
             </p>
 
@@ -216,13 +216,13 @@ export const CheckoutErrorPage: React.FC<CheckoutErrorPageProps> = ({
                 href={'tel:+91' + BUSINESS_DETAILS.whatsappPhone}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-50 text-gray-800 border border-gray-300 text-xs font-semibold hover:bg-gray-100 transition-colors"
               >
-                <Phone className="w-3.5 h-3.5 text-[#8B4F58]" />
+                <Phone className="w-3.5 h-3.5 text-[#7A1830]" />
                 <span>Call Showroom (+91 {BUSINESS_DETAILS.formattedPhone})</span>
               </a>
             </div>
 
             <p className="text-[10px] text-gray-400 flex items-center justify-center gap-1 pt-1">
-              <MapPin className="w-3 h-3 text-[#8B4F58]" />
+              <MapPin className="w-3 h-3 text-[#7A1830]" />
               <span>{BUSINESS_DETAILS.brandName} • Dhasa Junction, Gadhada, Botad, Gujarat</span>
             </p>
           </div>

@@ -11,8 +11,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     original_price: 3499,
     selling_price: 2499,
     images: [
-      '/images/sample-necklace-1.jpg',
-      '/images/sample-necklace-2.jpg',
+      '/images/sample-necklace-1.webp',
+      '/images/sample-necklace-2.webp',
     ],
     in_stock: true,
     is_sample: true,
@@ -28,8 +28,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     original_price: 1999,
     selling_price: 1399,
     images: [
-      '/images/sample-kada-1.jpg',
-      '/images/sample-kada-2.jpg',
+      '/images/sample-kada-1.webp',
+      '/images/sample-kada-2.webp',
     ],
     in_stock: true,
     is_sample: true,

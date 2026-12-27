@@ -31,7 +31,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   onAddToCart,
 }) => {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 pb-16">
       
       {/* Show only if Demo / Sample Preview mode is explicitly enabled by Administrator or Tester */}
       {showSampleProducts && (
@@ -55,10 +55,10 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
       {/* Loading Skeleton State */}
       {isLoading && (
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-white rounded-2xl sm:rounded-3xl border border-[#F4D9A0]/60 p-3.5 sm:p-4 space-y-3 sm:space-y-4 animate-pulse">
-              <div className="aspect-square bg-[#FAF4EA] rounded-xl sm:rounded-2xl w-full" />
+            <div key={i} className="glass-card rounded-[28px] p-3 space-y-3 sm:space-y-4 animate-pulse">
+              <div className="aspect-4/5 bg-[#F5E8D3] rounded-xl sm:rounded-2xl w-full" />
               <div className="h-4 bg-[#FAF4EA] rounded-md w-3/4" />
               <div className="h-3 bg-[#FAF4EA] rounded-md w-1/2" />
               <div className="h-8 bg-[#FAF4EA] rounded-xl w-full" />
@@ -85,7 +85,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
       {/* Empty State */}
       {!isLoading && !error && products.length === 0 && (
-        <div className="bg-white rounded-3xl border border-[#F4D9A0] p-6 sm:p-12 text-center max-w-2xl mx-auto my-8 shadow-xs animate-fade-in-up">
+        <div className="glass-card rounded-[32px] p-6 sm:p-12 text-center max-w-2xl mx-auto my-8 shadow-xs animate-fade-in-up">
           <div className="w-16 h-16 rounded-full bg-[#FAF4EA] border border-[#F4D9A0] flex items-center justify-center mx-auto mb-4 text-[#7A1830]">
             <Sparkles className="w-8 h-8 text-[#C8792C]" />
           </div>
@@ -135,12 +135,11 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
 
       {/* Populated Product Cards Grid with Staggered Cascading Entrances */}
       {!isLoading && !error && products.length > 0 && (
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-6 stagger-container is-revealed">
-          {products.map((product, index) => (
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 stagger-container is-revealed">
+          {products.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
-              index={index}
               onViewDetails={onViewDetails}
               onBuyNow={onBuyNow}
               orderMode={orderMode}

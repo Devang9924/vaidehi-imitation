@@ -44,7 +44,7 @@ export const PageEntranceLoader: React.FC<PageEntranceLoaderProps> = ({ onComple
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#FAF4EA] transition-opacity duration-350 ease-out ${
+      className={`fixed inset-0 z-[80] flex items-center justify-center bg-[#FAF4EA] transition-opacity duration-350 ease-out ${
         isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       aria-hidden="true"
@@ -60,7 +60,7 @@ export const PageEntranceLoader: React.FC<PageEntranceLoaderProps> = ({ onComple
           
           {/* Brand Logo Badge */}
           <img
-            src="/logo.png"
+            src="/logo-160.webp"
             alt="Vaidehi Imitation Logo"
             className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover shrink-0 border-2 border-[#F4D9A0] shadow-lg animate-pulse-glow"
           />

@@ -129,10 +129,8 @@ describe('Vaidehi Imitation - Scroll Animations & Cinematic Slider Verification'
     const heroCode = fs.readFileSync(path.join(rootDir, 'src', 'components', 'Hero.tsx'), 'utf8');
     assert.ok(heroCode.includes('hero-text-entrance'), 'Hero left column must use hero-text-entrance');
     assert.ok(heroCode.includes('hero-stagger-heading'), 'Hero heading must have hero-stagger-heading (appears first)');
-    assert.ok(heroCode.includes('hero-stagger-badges'), 'Hero badges must have hero-stagger-badges');
     assert.ok(heroCode.includes('hero-stagger-text'), 'Hero text must have hero-stagger-text');
     assert.ok(heroCode.includes('hero-stagger-actions'), 'Hero action buttons must have hero-stagger-actions');
-    assert.ok(heroCode.includes('hero-stagger-reassurance'), 'Hero highlights must have hero-stagger-reassurance');
     assert.ok(heroCode.includes('hero-image-entrance'), 'Hero right column must use hero-image-entrance');
     assert.ok(heroCode.includes("object-[center_12%]"), 'Hero must preserve bridal model face/jewellery positioning');
     assert.ok(heroCode.includes('rounded-[2rem]'), 'Hero bridal card must preserve rounded-[2rem]');

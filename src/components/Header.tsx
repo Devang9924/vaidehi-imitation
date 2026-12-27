@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Phone, MessageCircle, Search, Menu, X, ShoppingBag } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from 'lucide-react';
 import { BUSINESS_DETAILS } from '../data/business';
 import type { GenderFilter, OrderMode } from '../types';
 import { createGeneralInquiryUrl } from '../lib/whatsapp';
@@ -15,6 +15,17 @@ interface HeaderProps {
   onNavigateHome?: () => void;
 }
 
+const MENU_LINKS: { label: string; target: string; gender?: GenderFilter }[] = [
+  { label: 'All designs', target: 'catalogue-section', gender: 'All' },
+  { label: 'Women', target: 'catalogue-section', gender: 'Female' },
+  { label: 'Men', target: 'catalogue-section', gender: 'Male' },
+  { label: 'New arrivals', target: 'new-arrivals' },
+  { label: 'Owner help', target: 'personal-assistance' },
+  { label: 'Showroom', target: 'contact-section' },
+];
+
+const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+
 export const Header: React.FC<HeaderProps> = ({
   genderFilter,
   setGenderFilter,
@@ -25,333 +36,151 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCart,
   onNavigateHome,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [open, setOpen] = useState<'menu' | 'search' | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
-  const scrollToSection = (id: string) => {
-    setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
+    const onPress = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setOpen(null);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPress);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPress);
+    };
+  }, [open]);
+
+  const follow = (link: (typeof MENU_LINKS)[number]) => {
+    setOpen(null);
+    if (link.gender) setGenderFilter(link.gender);
+    scrollToSection(link.target);
   };
 
-  const handleBrandClick = (e: React.MouseEvent) => {
+  const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (onNavigateHome) {
-      onNavigateHome();
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    setOpen(null);
+    scrollToSection('catalogue-section');
   };
 
   return (
-    <header className="bg-white border-b border-[#F4D9A0]/60 shadow-xs sticky top-0 z-30">
-      {/* 1. Top Announcement Bar */}
-      <div className="bg-[#7A1830] text-white text-[11px] sm:text-xs py-1.5 px-3 border-b border-[#F4D9A0]/30 text-center font-medium tracking-wide flex items-center justify-center gap-1.5">
-        <span className="text-[#F4D9A0]">✨</span>
-        <span className="truncate">
-          Traditional & Bridal Imitation Jewellery • Dhasa Showroom Open 7 Days • Direct WhatsApp Consultation
-        </span>
-      </div>
-      {/* Main Brand & Navigation Header */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18">
-          
-          {/* Brand Logo & Title Area */}
-          <div className="flex items-center min-w-0">
-            <a
-              href="#"
-              onClick={handleBrandClick}
-              className="group flex items-center gap-2.5 sm:gap-3 text-left focus:outline-hidden"
-              aria-label="Vaidehi Imitation Home"
-            >
-              {/* Brand Logo */}
-              <img
-                src="/logo.png"
-                alt="Vaidehi Imitation Logo"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 shadow-2xs border border-[#F4D9A0] group-hover:scale-105 transition-transform"
-              />
+    <header
+      ref={headerRef}
+      className="fixed z-50 top-[max(12px,env(safe-area-inset-top))] inset-x-3 lg:inset-x-6 max-w-7xl mx-auto"
+    >
+      <div className="glass-bar h-[58px] lg:h-16 rounded-[32px] flex items-center gap-1 pl-[7px] pr-[7px]">
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigateHome?.();
+          }}
+          className="flex items-center gap-2.5 min-w-0 flex-1 lg:flex-none lg:mr-auto rounded-full"
+          aria-label="Vaidehi Imitation home"
+        >
+          <img src="/logo-160.webp" alt="" width={44} height={44} className="w-11 h-11 rounded-full border border-[#F4D9A0] shrink-0" />
+          <span className="min-w-0">
+            <span className="block font-brand font-bold text-[clamp(12px,3.7vw,14.5px)] lg:text-lg leading-tight tracking-wide whitespace-nowrap text-[#302218]">
+              VAIDEHI IMITATION
+            </span>
+            <span className="block text-[11px] leading-tight font-medium text-[#7A1830]">Dhasa Junction, Gujarat</span>
+          </span>
+        </a>
 
-              {/* Brand Typography */}
-              <div className="min-w-0">
-                <span className="block font-brand text-xs min-[360px]:text-sm sm:text-lg lg:text-xl font-bold tracking-wider text-[#302218] uppercase group-hover:text-[#7A1830] transition-colors leading-tight truncate">
-                  VAIDEHI IMITATION
-                </span>
-                <span className="block text-[8px] min-[360px]:text-[9px] sm:text-[10px] tracking-widest uppercase text-[#7A1830] font-semibold font-sans-clean leading-tight truncate">
-                  IMITATION JEWELLERY • DHASA JUNCTION
-                </span>
-              </div>
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+          {MENU_LINKS.map((link) => (
+            <button
+              key={link.label}
+              type="button"
+              onClick={() => follow(link)}
+              className={`chip !px-3 xl:!px-4 ${link.gender && link.gender === genderFilter ? '!text-[#7A1830] !font-bold' : ''}`}
+            >
+              {link.label}
+            </button>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setOpen(open === 'search' ? null : 'search')}
+          className="icon-btn text-[#302218]"
+          aria-label="Search designs"
+          aria-expanded={open === 'search'}
+        >
+          <Search className="w-5 h-5" />
+        </button>
+
+        {orderMode === 'online_checkout' && (
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className="icon-btn relative text-[#7A1830]"
+            aria-label={`Shopping bag with ${cartItemCount} items`}
+          >
+            <ShoppingBag className="w-5 h-5" />
+            {cartItemCount > 0 && (
+              <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7A1830] text-white text-[11px] font-bold grid place-items-center">
+                {cartItemCount > 99 ? '99+' : cartItemCount}
+              </span>
+            )}
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setOpen(open === 'menu' ? null : 'menu')}
+          className="icon-btn text-[#302218] lg:!hidden"
+          aria-label={open === 'menu' ? 'Close menu' : 'Open menu'}
+          aria-expanded={open === 'menu'}
+        >
+          {open === 'menu' ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {open === 'search' && (
+        <form onSubmit={submitSearch} className="glass-bar mt-2 rounded-[32px] p-2 flex gap-2 animate-fade-in-down lg:ml-auto lg:max-w-lg">
+          <input
+            type="search"
+            enterKeyHint="search"
+            autoFocus
+            aria-label="Search by name or code"
+            placeholder="Search name or code"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="glass-input !rounded-3xl min-w-0"
+          />
+          <button type="submit" className="lux-btn lux-wine shrink-0" aria-label="Show results">
+            <ArrowRight />
+          </button>
+        </form>
+      )}
+
+      {open === 'menu' && (
+        <div className="glass-bar lg:hidden mt-2 rounded-[32px] p-3 max-h-[calc(100svh-100px)] overflow-y-auto animate-fade-in-down">
+          {MENU_LINKS.map((link) => (
+            <button
+              key={link.label}
+              type="button"
+              onClick={() => follow(link)}
+              className="tap w-full min-h-[50px] px-4 rounded-2xl flex items-center justify-between font-heading font-semibold text-[22px] text-[#302218] active:bg-white/70 cursor-pointer"
+            >
+              {link.label}
+              <ArrowRight className="w-4 h-4 text-[#C8792C]" />
+            </button>
+          ))}
+          <div className="flex gap-2 mt-2">
+            <a href={createGeneralInquiryUrl()} target="_blank" rel="noopener noreferrer" className="lux-btn lux-green flex-1 !px-3">
+              <MessageCircle />
+              <span>WhatsApp</span>
+            </a>
+            <a href={`tel:+91${BUSINESS_DETAILS.whatsappPhone}`} className="lux-btn lux-line flex-1 !px-3">
+              <Phone />
+              <span>Call shop</span>
             </a>
           </div>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-1">
-            <button
-              onClick={() => {
-                setGenderFilter('All');
-                scrollToSection('catalogue-section');
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all pressable cursor-pointer ${
-                genderFilter === 'All'
-                  ? 'bg-[#FAF4EA] text-[#7A1830] font-semibold border border-[#F4D9A0]'
-                  : 'text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA]'
-              }`}
-            >
-              All Jewellery
-            </button>
-            <button
-              onClick={() => {
-                setGenderFilter('Female');
-                scrollToSection('catalogue-section');
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all pressable cursor-pointer ${
-                genderFilter === 'Female'
-                  ? 'bg-[#FAF4EA] text-[#7A1830] font-semibold border border-[#F4D9A0]'
-                  : 'text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA]'
-              }`}
-            >
-              Women's Collection
-            </button>
-            <button
-              onClick={() => {
-                setGenderFilter('Male');
-                scrollToSection('catalogue-section');
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all pressable cursor-pointer ${
-                genderFilter === 'Male'
-                  ? 'bg-[#FAF4EA] text-[#7A1830] font-semibold border border-[#F4D9A0]'
-                  : 'text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA]'
-              }`}
-            >
-              Men's Collection
-            </button>
-            <button
-              onClick={() => scrollToSection('featured-collection')}
-              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA] transition-all pressable cursor-pointer"
-            >
-              Featured
-            </button>
-            <button
-              onClick={() => scrollToSection('curated-selection')}
-              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA] transition-all pressable cursor-pointer"
-            >
-              Curated
-            </button>
-            <button
-              onClick={() => scrollToSection('contact-section')}
-              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA] transition-all pressable cursor-pointer"
-            >
-              Showroom Location
-            </button>
-          </nav>
-
-          {/* Right Action Icons & Mobile Toggle */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-            {/* Search Toggle Button */}
-            <button
-              onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2 rounded-full text-[#5B4632] hover:text-[#7A1830] hover:bg-[#FAF4EA] transition-all pressable cursor-pointer"
-              title="Search catalogue"
-              aria-label="Search catalogue"
-            >
-              <Search className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-
-            {/* Shopping Cart Button (Shown in Online Checkout Mode) */}
-            {orderMode === 'online_checkout' && (
-              <button
-                type="button"
-                onClick={onOpenCart}
-                className="relative inline-flex items-center gap-1.5 bg-[#FAF4EA] hover:bg-white text-[#7A1830] border border-[#F4D9A0] px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all pressable cursor-pointer shadow-2xs"
-                title="View Shopping Bag"
-                aria-label={`Shopping bag with ${cartItemCount} items`}
-              >
-                <ShoppingBag className="w-4 h-4 shrink-0 text-[#7A1830]" />
-                <span className="hidden min-[420px]:inline">Bag</span>
-                {cartItemCount > 0 ? (
-                  <span className="w-5 h-5 rounded-full bg-[#7A1830] text-white text-[10px] sm:text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
-                    {cartItemCount > 99 ? '99+' : cartItemCount}
-                  </span>
-                ) : (
-                  <span className="text-[10px] text-[#7A1830]/70 hidden min-[480px]:inline">
-                    (0)
-                  </span>
-                )}
-              </button>
-            )}
-
-            {/* Direct WhatsApp Action (Shown in WhatsApp Ordering Mode) */}
-            {orderMode === 'whatsapp' && (
-              <a
-                href={createGeneralInquiryUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden sm:inline-flex items-center space-x-1.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium shadow-2xs hover:shadow-sm transition-all pressable"
-              >
-                <MessageCircle className="w-3.5 h-3.5 fill-current" />
-                <span>WhatsApp Order</span>
-              </a>
-            )}
-
-            {/* Mobile Hamburger Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-full text-[#5B4632] hover:bg-[#FAF4EA] transition-colors pressable cursor-pointer"
-              aria-label="Toggle mobile menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-[#7A1830]" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
         </div>
-
-        {/* Expandable Search Input Bar */}
-        {searchOpen && (
-          <div className="py-2.5 px-2 border-t border-[#F4D9A0] flex items-center gap-2 animate-fade-in-down">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A1830]" />
-              <input
-                type="text"
-                placeholder="Search jewellery by name, code (e.g. VI-NK-101)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                autoFocus
-                className="w-full pl-9 pr-9 py-2 rounded-full border border-[#F4D9A0] bg-[#FAF4EA]/40 text-[#302218] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#7A1830]"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            <button
-              onClick={() => setSearchOpen(false)}
-              className="text-xs text-[#7A1830] font-medium px-2.5 py-1.5 rounded-full hover:bg-[#FAF4EA] transition-colors cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Drawer Menu with Backdrop Blur & Smooth Entrance */}
-      {mobileMenuOpen && (
-        <>
-          <div
-            className="fixed inset-0 top-24 bg-black/40 backdrop-blur-2xs z-30 lg:hidden animate-fade-in"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="relative z-40 lg:hidden bg-white/98 backdrop-blur-md border-b border-[#F4D9A0] px-4 pt-3 pb-6 space-y-3 shadow-xl animate-fade-in-down">
-            {/* If in Online Checkout Mode, provide Bag link right at the top */}
-            {orderMode === 'online_checkout' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  if (onOpenCart) onOpenCart();
-                }}
-                className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-[#FAF4EA] text-[#7A1830] border border-[#F4D9A0] text-xs sm:text-sm font-bold flex items-center justify-between cursor-pointer"
-              >
-                <div className="flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 text-[#7A1830]" />
-                  <span>View Shopping Bag</span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#7A1830] text-white text-xs font-bold">
-                  {cartItemCount}
-                </span>
-              </button>
-            )}
-
-            <div className="grid grid-cols-2 gap-2 pt-1 pb-2">
-              <button
-                onClick={() => {
-                  setGenderFilter('Female');
-                  scrollToSection('catalogue-section');
-                }}
-                className={`min-h-[44px] p-2.5 rounded-xl text-center border text-xs sm:text-sm font-medium transition-all pressable cursor-pointer ${
-                  genderFilter === 'Female'
-                    ? 'border-[#7A1830] bg-[#FAF4EA] text-[#7A1830] font-bold'
-                    : 'border-[#F4D9A0] bg-white text-[#5B4632]'
-                }`}
-              >
-                Women's Jewellery
-              </button>
-              <button
-                onClick={() => {
-                  setGenderFilter('Male');
-                  scrollToSection('catalogue-section');
-                }}
-                className={`min-h-[44px] p-2.5 rounded-xl text-center border text-xs sm:text-sm font-medium transition-all pressable cursor-pointer ${
-                  genderFilter === 'Male'
-                    ? 'border-[#7A1830] bg-[#FAF4EA] text-[#7A1830] font-bold'
-                    : 'border-[#F4D9A0] bg-white text-[#5B4632]'
-                }`}
-              >
-                Men's Jewellery
-              </button>
-            </div>
-
-            <div className="space-y-1 text-xs sm:text-sm border-t border-[#F4D9A0]/60 pt-2">
-              <button
-                onClick={() => {
-                  setGenderFilter('All');
-                  scrollToSection('catalogue-section');
-                }}
-                className="w-full text-left min-h-[42px] py-2 px-3 rounded-lg hover:bg-[#FAF4EA] text-[#5B4632] font-medium flex items-center transition-colors cursor-pointer"
-              >
-                All Jewellery Catalogue
-              </button>
-              <button
-                onClick={() => scrollToSection('featured-collection')}
-                className="w-full text-left min-h-[42px] py-2 px-3 rounded-lg hover:bg-[#FAF4EA] text-[#5B4632] font-medium flex items-center transition-colors cursor-pointer"
-              >
-                Featured Bridal Collection
-              </button>
-              <button
-                onClick={() => scrollToSection('curated-selection')}
-                className="w-full text-left min-h-[42px] py-2 px-3 rounded-lg hover:bg-[#FAF4EA] text-[#5B4632] font-medium flex items-center transition-colors cursor-pointer"
-              >
-                Curated Selection
-              </button>
-              <button
-                onClick={() => scrollToSection('personal-assistance')}
-                className="w-full text-left min-h-[42px] py-2 px-3 rounded-lg hover:bg-[#FAF4EA] text-[#5B4632] font-medium flex items-center transition-colors cursor-pointer"
-              >
-                Personal Assistance
-              </button>
-              <button
-                onClick={() => scrollToSection('contact-section')}
-                className="w-full text-left min-h-[42px] py-2 px-3 rounded-lg hover:bg-[#FAF4EA] text-[#5B4632] font-medium flex items-center transition-colors cursor-pointer"
-              >
-                Showroom Location & Contact
-              </button>
-            </div>
-
-            <div className="pt-2 border-t border-[#F4D9A0]/60 flex flex-col gap-2">
-              <a
-                href={createGeneralInquiryUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-[44px] py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-center text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-2xs transition-all pressable"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>WhatsApp: {BUSINESS_DETAILS.formattedPhone}</span>
-              </a>
-              <a
-                href={`tel:${BUSINESS_DETAILS.whatsappPhone}`}
-                className="w-full min-h-[44px] py-2 rounded-full border border-[#F4D9A0] text-[#5B4632] hover:bg-[#FAF4EA] text-center text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 transition-all pressable"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call Showroom</span>
-              </a>
-            </div>
-          </div>
-        </>
       )}
     </header>
   );

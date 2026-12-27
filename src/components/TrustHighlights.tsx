@@ -34,15 +34,15 @@ export const TrustHighlights: React.FC = () => {
   ];
 
   return (
-    <section className="bg-[#FAF4EA] py-6 sm:py-8 border-b border-[#F4D9A0]/50 reveal-on-scroll">
+    <section className="py-6 sm:py-8 reveal-on-scroll">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 stagger-container">
+        <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-6 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 stagger-container">
           {highlights.map((item, index) => {
             const Icon = item.icon;
             return (
               <div
                 key={index}
-                className="bg-white rounded-2xl p-4 sm:p-5 border border-[#F4D9A0]/60 shadow-2xs hover:shadow-xs transition-all flex items-start gap-3.5 group hover:border-[#C8792C]/50 stagger-card"
+                className="glass-card lift shrink-0 basis-[78%] snap-center sm:basis-auto rounded-3xl p-4 sm:p-5 flex items-start gap-3.5 group stagger-card"
               >
                 <div className={`p-2.5 rounded-xl border shrink-0 ${item.iconBg} ${item.iconColor} group-hover:scale-105 transition-transform`}>
                   <Icon className="w-5 h-5" />
@@ -51,7 +51,7 @@ export const TrustHighlights: React.FC = () => {
                   <h3 className="font-heading text-sm sm:text-base font-semibold text-[#302218] leading-tight group-hover:text-[#7A1830] transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-[#5B4632]/80 mt-1 leading-relaxed font-light">
+                  <p className="text-[13px] text-[#5B4632] mt-1 leading-relaxed ">
                     {item.description}
                   </p>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles, ArrowRight, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight, Pause, Play } from 'lucide-react';
 
 interface CarouselItem {
   id: string;
@@ -12,84 +12,84 @@ interface CarouselItem {
 const FEATURED_ITEMS: CarouselItem[] = [
   {
     id: 'feat-01',
-    image: '/images/hero-jewellery.jpg',
+    image: '/images/hero-jewellery.webp',
     title: 'Royal Kundan Choker & Jhumkas Showcase',
     subtitle: 'Emerald bead clusters & premium micro-gold plating',
     category: 'Bridal Set',
   },
   {
     id: 'feat-02',
-    image: '/images/sample-necklace-1.jpg',
+    image: '/images/sample-necklace-1.webp',
     title: 'Regal Emerald Drops Choker Necklace',
     subtitle: 'High-grade Kundan setting with basra pearl clusters',
     category: 'Choker Necklace',
   },
   {
     id: 'feat-03',
-    image: '/images/sample-necklace-2.jpg',
+    image: '/images/sample-necklace-2.webp',
     title: 'Kundan Jhumkas & Bangle Ensemble',
     subtitle: 'Matching bridal earrings, floral choker and designer kangan',
     category: 'Earrings & Choker',
   },
   {
     id: 'feat-04',
-    image: '/images/featured-temple-necklace.jpg',
+    image: '/images/featured-temple-necklace.webp',
     title: 'Antique Lakshmi Temple Necklace',
     subtitle: 'Traditional 22k matte gold finish with ruby cabochons',
     category: 'Temple Jewellery',
   },
   {
     id: 'feat-05',
-    image: '/images/featured-polki-choker.jpg',
+    image: '/images/featured-polki-choker.webp',
     title: 'Royal Rajasthani Polki Choker Set',
     subtitle: 'Uncut polki stones, meenakari and pigeon-blood ruby drops',
     category: 'Polki Collection',
   },
   {
     id: 'feat-06',
-    image: '/images/featured-mango-mala.jpg',
+    image: '/images/featured-mango-mala.webp',
     title: 'Antique Mango Mala Guttapusalu',
     subtitle: 'Traditional paisley motifs with rich seed pearl tassels',
     category: 'Heritage Necklace',
   },
   {
     id: 'feat-07',
-    image: '/images/featured-matha-patti.jpg',
+    image: '/images/featured-matha-patti.webp',
     title: 'Bridal Matha Patti & Maang Tikka',
     subtitle: 'Multilayer pearl chains with an ornate floral emerald crest',
     category: 'Head Jewellery',
   },
   {
     id: 'feat-08',
-    image: '/images/featured-bridal-bangles.jpg',
+    image: '/images/featured-bridal-bangles.webp',
     title: 'Traditional Bridal Bangles & Kangans',
     subtitle: 'Filigree work, micro-pearl border and gemstone accents',
     category: 'Bangles & Kangans',
   },
   {
     id: 'feat-09',
-    image: '/images/featured-haathphool.jpg',
+    image: '/images/featured-haathphool.webp',
     title: 'Bridal Haathphool Hand Harness',
     subtitle: 'Floral wrist cuff connected to Kundan statement rings',
     category: 'Hand Jewellery',
   },
   {
     id: 'feat-10',
-    image: '/images/sample-kada-1.jpg',
+    image: '/images/sample-kada-1.webp',
     title: "Rajputi Lion Head Men's Kada",
     subtitle: 'Hand-carved antique gold finish with heavy locking hinge',
     category: "Men's Kada",
   },
   {
     id: 'feat-11',
-    image: '/images/sample-kada-2.jpg',
+    image: '/images/sample-kada-2.webp',
     title: 'Traditional Royal Lion Kada Bracelet',
     subtitle: 'Filigree detailing on rich crimson brocade silk',
     category: 'Royal Bracelet',
   },
   {
     id: 'feat-12',
-    image: '/images/bridal-hero.jpg',
+    image: '/images/bridal-hero.webp',
     title: 'Signature Bridal Heritage Look',
     subtitle: 'Layered haram, statement jhumkas and regal styling',
     category: 'Bridal Heritage',
@@ -230,21 +230,16 @@ export const FeaturedCarousel: React.FC<FeaturedCarouselProps> = ({ onShopClick 
   return (
     <section
       id="featured-collection"
-      className="bg-[#FAF4EA] py-12 sm:py-16 lg:py-20 border-b border-[#F4D9A0]/60 scroll-mt-6 reveal-on-scroll"
+      className="py-12 sm:py-16 lg:py-20 scroll-mt-6 reveal-on-scroll"
       aria-label="Featured Jewellery Collection"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header with Coordinated Typography Stagger */}
-        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 stagger-heading">
-          <span className="heading-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#F4D9A0] text-[#7A1830] text-xs font-semibold uppercase tracking-wider shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#C8792C]" />
-            <span>Curated Showcase ({totalItems} Distinct Designs)</span>
-          </span>
-          <h2 className="heading-title font-heading text-2xl min-[360px]:text-3xl sm:text-4xl lg:text-5xl text-[#302218] font-semibold mt-2.5">
+        <div className="max-w-3xl mb-8 sm:mb-12 stagger-heading">
+          <h2 className="heading-title lux-title">
             Featured Bridal Collection
           </h2>
-          <div className="heading-divider w-20 h-0.5 bg-gradient-to-r from-[#7A1830] via-[#C8792C] to-[#F4D9A0] mx-auto mt-2" />
           <p className="heading-subtitle text-xs sm:text-base text-[#5B4632] mt-2 font-light leading-relaxed">
             Rotate through our genuine handcrafted bridal pieces, temple ornaments and royal kadas available in our showroom.
           </p>

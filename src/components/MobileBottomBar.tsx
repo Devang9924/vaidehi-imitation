@@ -1,6 +1,5 @@
-import React from 'react';
-import { MessageCircle, Phone, ShoppingBag } from 'lucide-react';
-import { BUSINESS_DETAILS } from '../data/business';
+import React, { useEffect, useState } from 'react';
+import { Gem, Home, LayoutGrid, MapPin, MessageCircle, ShoppingBag } from 'lucide-react';
 import { createGeneralInquiryUrl } from '../lib/whatsapp';
 import type { OrderMode } from '../types';
 
@@ -10,77 +9,68 @@ interface MobileBottomBarProps {
   onOpenCart?: () => void;
 }
 
-export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
-  orderMode = 'whatsapp',
-  cartItemCount = 0,
-  onOpenCart,
-}) => {
-  const scrollToCatalogue = () => {
-    const el = document.getElementById('catalogue-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+const SECTIONS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'shop-by-category', label: 'Categories', icon: LayoutGrid },
+  { id: 'catalogue-section', label: 'Designs', icon: Gem },
+  { id: 'contact-section', label: 'Visit', icon: MapPin },
+];
+
+export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({ orderMode = 'whatsapp', cartItemCount = 0, onOpenCart }) => {
+  const [activeId, setActiveId] = useState('home');
+  const hasBag = orderMode === 'online_checkout';
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = 'home';
+      for (const { id } of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) current = id;
+      }
+      setActiveId(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  // With online checkout on, the bag takes the place of "Visit"
+  const items = hasBag ? SECTIONS.slice(0, 3) : SECTIONS;
 
   return (
-    <aside aria-label="Quick mobile actions" className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#F4D9A0] px-3 py-2 pb-safe shadow-lg animate-fade-in-up">
-      <div className="flex items-center justify-between gap-1.5 min-[360px]:gap-2">
-        
-        {/* Browse Catalogue Button */}
+    <nav
+      aria-label="Quick links"
+      className="glass-bar sm:hidden fixed z-40 inset-x-3.5 bottom-[max(14px,env(safe-area-inset-bottom))] h-[68px] rounded-[34px] p-1.5 grid grid-cols-5"
+    >
+      {items.map(({ id, label, icon: Icon }) => (
         <button
-          onClick={scrollToCatalogue}
-          className="flex-1 min-h-[44px] py-2 px-2.5 rounded-full bg-[#FAF4EA] text-[#7A1830] text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#F4D9A0] pressable cursor-pointer"
+          key={id}
+          type="button"
+          onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}
+          className={`nav-item tap ${activeId === id ? 'is-on' : ''}`}
+          aria-current={activeId === id ? 'true' : undefined}
         >
-          <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#7A1830]" />
-          <span>Catalogue</span>
+          <Icon />
+          <span>{label}</span>
         </button>
-
-        {orderMode === 'online_checkout' ? (
-          <>
-            {/* Shopping Bag Button in Checkout Mode */}
-            <button
-              onClick={onOpenCart}
-              className="flex-1 min-h-[44px] py-2 px-2.5 rounded-full bg-[#7A1830] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs pressable cursor-pointer"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-              <span>Bag ({cartItemCount})</span>
-            </button>
-
-            {/* Support Call or WhatsApp Button */}
-            <a
-              href={createGeneralInquiryUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] py-2 px-3 rounded-full border border-emerald-500 text-emerald-700 bg-emerald-50 text-xs font-semibold flex items-center justify-center gap-1 pressable"
-              title="Customer Support"
-            >
-              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>Help</span>
-            </a>
-          </>
-        ) : (
-          <>
-            {/* Call Button in WhatsApp Mode */}
-            <a
-              href={`tel:${BUSINESS_DETAILS.whatsappPhone}`}
-              className="min-h-[44px] py-2 px-3 rounded-full border border-[#F4D9A0] text-[#5B4632] hover:text-[#7A1830] bg-[#FAF4EA]/50 text-xs font-semibold flex items-center justify-center gap-1 pressable"
-            >
-              <Phone className="w-3.5 h-3.5 shrink-0" />
-              <span>Call</span>
-            </a>
-
-            {/* WhatsApp Order Button in WhatsApp Mode */}
-            <a
-              href={createGeneralInquiryUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 min-h-[44px] py-2 px-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs pressable"
-            >
-              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>WhatsApp</span>
-            </a>
-          </>
-        )}
-
-      </div>
-    </aside>
+      ))}
+      {hasBag && (
+        <button type="button" onClick={onOpenCart} className="nav-item tap">
+          <ShoppingBag />
+          <span>Bag ({cartItemCount})</span>
+        </button>
+      )}
+      <a href={createGeneralInquiryUrl()} target="_blank" rel="noopener noreferrer" className="nav-item tap !text-[#086640]">
+        <MessageCircle />
+        <span>WhatsApp</span>
+      </a>
+    </nav>
   );
 };

@@ -46,7 +46,7 @@ export const getProductDirectImageUrl = (
     return target;
   }
 
-  // Relative path (e.g. /images/sample-necklace-1.jpg) - resolve to full public URL
+  // Relative path (e.g. /images/sample-necklace-1.webp) - resolve to full public URL
   const origin = typeof window !== 'undefined' && window.location.origin
     ? window.location.origin
     : 'https://vaidehi-imitation.vercel.app';

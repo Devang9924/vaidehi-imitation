@@ -76,19 +76,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-[#F5D8E0] animate-slide-in-right">
+        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col border-l border-[#F4D9A0] animate-slide-in-right">
 
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#F5D8E0] flex items-center justify-between bg-[#FFF8F9]">
+          <div className="p-4 sm:p-5 border-b border-[#F4D9A0] flex items-center justify-between bg-[#FAF4EA]">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-[#FFF0F3] border border-[#F5B8C7] flex items-center justify-center text-[#8B4F58]">
+              <div className="w-8 h-8 rounded-full bg-[#FAF4EA] border border-[#F4D9A0] flex items-center justify-center text-[#7A1830]">
                 <ShoppingBag className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-heading text-base font-bold text-[#1F1A1C]">
+                <h3 className="font-heading text-base font-bold text-[#302218]">
                   Your Shopping Bag
                 </h3>
-                <span className="text-[11px] text-[#8B4F58] font-medium">
+                <span className="text-[11px] text-[#7A1830] font-medium">
                   {selectionMetrics.totalItemsCount} {selectionMetrics.totalItemsCount === 1 ? 'item' : 'items'} in bag
                 </span>
               </div>
@@ -96,7 +96,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-full text-gray-500 hover:text-gray-900 hover:bg-[#FFF0F3] transition-colors cursor-pointer"
+              className="p-2 rounded-full text-gray-500 hover:text-gray-900 hover:bg-[#FAF4EA] transition-colors cursor-pointer"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
@@ -105,14 +105,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
           {/* Selection Controls Bar (Visible when bag has items) */}
           {currentItems.length > 0 && (
-            <div className="px-4 sm:px-5 py-2.5 bg-[#FFF5F7] border-b border-[#F5D8E0] flex items-center justify-between text-xs">
+            <div className="px-4 sm:px-5 py-2.5 bg-[#FAF4EA] border-b border-[#F4D9A0] flex items-center justify-between text-xs">
               <button
                 type="button"
                 onClick={() => selectAllCartItems(!selectionMetrics.allSelected)}
-                className="flex items-center gap-2 text-[#4A3F44] font-medium hover:text-[#8B4F58] cursor-pointer transition-colors"
+                className="flex items-center gap-2 text-[#5B4632] font-medium hover:text-[#7A1830] cursor-pointer transition-colors"
               >
                 {selectionMetrics.allSelected ? (
-                  <CheckSquare className="w-4 h-4 text-[#8B4F58]" />
+                  <CheckSquare className="w-4 h-4 text-[#7A1830]" />
                 ) : (
                   <Square className="w-4 h-4 text-gray-400" />
                 )}
@@ -120,7 +120,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </button>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-[#8B4F58] font-semibold bg-white px-2 py-0.5 rounded-full border border-[#F5D8E0]">
+                <span className="text-[11px] text-[#7A1830] font-semibold bg-white px-2 py-0.5 rounded-full border border-[#F4D9A0]">
                   {selectionMetrics.selectedCount} of {selectionMetrics.totalItemsCount} selected
                 </span>
                 {selectionMetrics.selectedCount > 0 && !selectionMetrics.allSelected && (
@@ -140,18 +140,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
             {currentItems.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div className="w-16 h-16 rounded-full bg-[#FFF0F3] flex items-center justify-center text-[#8B4F58]">
+                <div className="w-16 h-16 rounded-full bg-[#FAF4EA] flex items-center justify-center text-[#7A1830]">
                   <ShoppingBag className="w-8 h-8 opacity-60" />
                 </div>
-                <h4 className="font-heading text-lg font-bold text-[#1F1A1C]">
+                <h4 className="font-heading text-lg font-bold text-[#302218]">
                   Your Shopping Bag is Empty
                 </h4>
-                <p className="text-xs text-[#6E6267] max-w-xs leading-relaxed">
+                <p className="text-xs text-[#5B4632] max-w-xs leading-relaxed">
                   Browse our handcrafted imitation necklaces, bridal sets, and bangles to add items to your bag.
                 </p>
                 <button
                   onClick={handleContinue}
-                  className="mt-3 px-6 py-2.5 rounded-full bg-[#8B4F58] text-white text-xs font-semibold hover:bg-[#9E5863] transition-colors shadow-2xs cursor-pointer"
+                  className="mt-3 px-6 py-2.5 rounded-full bg-[#7A1830] text-white text-xs font-semibold hover:bg-[#611225] transition-colors shadow-2xs cursor-pointer"
                 >
                   Explore Jewellery
                 </button>
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     key={item.id}
                     className={`p-3 rounded-2xl border transition-all flex items-center gap-3 shadow-2xs ${
                       isSelected
-                        ? 'border-[#F5D8E0] bg-[#FFFDFC] hover:border-[#E8A5B8]'
+                        ? 'border-[#F4D9A0] bg-[#FFFDFC] hover:border-[#F4D9A0]'
                         : 'border-gray-200 bg-gray-50/70 opacity-60'
                     }`}
                   >
@@ -172,24 +172,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => toggleCartItemSelection(item.id)}
-                      className="cursor-pointer text-[#8B4F58] hover:scale-110 transition-transform shrink-0 p-0.5"
+                      className="cursor-pointer text-[#7A1830] hover:scale-110 transition-transform shrink-0 p-0.5"
                       aria-label={isSelected ? `Deselect ${item.product.name}` : `Select ${item.product.name}`}
                     >
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-[#8B4F58]" />
+                        <CheckSquare className="w-4 h-4 text-[#7A1830]" />
                       ) : (
                         <Square className="w-4 h-4 text-gray-400" />
                       )}
                     </button>
 
                     {/* Item Image */}
-                    <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-[#FFF5F8] border border-[#F0C9D3] shrink-0 p-1 flex items-center justify-center">
+                    <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-[#FAF4EA] border border-[#F4D9A0] shrink-0 p-1 flex items-center justify-center">
                       <img
-                        src={item.selectedImageUrl || (item.product.images && item.product.images[0]) || '/images/sample-necklace-1.jpg'}
+                        src={item.selectedImageUrl || (item.product.images && item.product.images[0]) || '/images/sample-necklace-1.webp'}
                         alt={item.product.name}
                         className="w-full h-full object-contain"
                         onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.jpg';
+                          (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.webp';
                         }}
                       />
                     </div>
@@ -198,10 +198,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="flex-1 flex flex-col justify-between min-w-0">
                       <div className="flex items-start justify-between gap-1">
                         <div className="min-w-0">
-                          <span className="text-[10px] font-mono text-[#8B4F58] font-bold block truncate">
+                          <span className="text-[10px] font-mono text-[#7A1830] font-bold block truncate">
                             {item.product.code}
                           </span>
-                          <h4 className="font-heading text-xs sm:text-sm font-semibold text-[#1F1A1C] truncate leading-tight">
+                          <h4 className="font-heading text-xs sm:text-sm font-semibold text-[#302218] truncate leading-tight">
                             {item.product.name}
                           </h4>
                         </div>
@@ -216,25 +216,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
 
                       <div className="flex items-center justify-between mt-2 pt-1 border-t border-gray-100">
-                        <span className="text-xs sm:text-sm font-bold text-[#1F1A1C]">
+                        <span className="text-xs sm:text-sm font-bold text-[#302218]">
                           {formatINR(item.unit_price * item.quantity)}
                         </span>
 
                         {/* Stepper */}
-                        <div className="flex items-center gap-1.5 bg-[#FFF0F3] border border-[#F5B8C7] rounded-lg px-1.5 py-0.5">
+                        <div className="flex items-center gap-1.5 bg-[#FAF4EA] border border-[#F4D9A0] rounded-lg px-1.5 py-0.5">
                           <button
                             onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
-                            className="w-5 h-5 rounded flex items-center justify-center text-[#8B4F58] hover:bg-white transition-colors cursor-pointer"
+                            className="w-5 h-5 rounded flex items-center justify-center text-[#7A1830] hover:bg-white transition-colors cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="text-xs font-bold text-[#8B4F58] w-4 text-center">
+                          <span className="text-xs font-bold text-[#7A1830] w-4 text-center">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                            className="w-5 h-5 rounded flex items-center justify-center text-[#8B4F58] hover:bg-white transition-colors cursor-pointer"
+                            className="w-5 h-5 rounded flex items-center justify-center text-[#7A1830] hover:bg-white transition-colors cursor-pointer"
                             aria-label="Increase quantity"
                           >
                             <Plus className="w-3 h-3" />
@@ -250,17 +250,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
           {/* Footer with Totals and Checkout CTA */}
           {currentItems.length > 0 && (
-            <div className="p-4 sm:p-5 border-t border-[#F5D8E0] bg-[#FFF8F9] space-y-3">
-              <div className="space-y-1.5 text-xs text-[#5A4E53]">
+            <div className="p-4 sm:p-5 border-t border-[#F4D9A0] bg-[#FAF4EA] space-y-3">
+              <div className="space-y-1.5 text-xs text-[#5B4632]">
                 <div className="flex justify-between">
                   <span>Selected Pieces</span>
-                  <span className="font-semibold text-[#1F1A1C]">
+                  <span className="font-semibold text-[#302218]">
                     {selectionMetrics.selectedQuantity} {selectionMetrics.selectedQuantity === 1 ? 'piece' : 'pieces'}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Selected Subtotal</span>
-                  <span className="font-semibold text-[#1F1A1C]">
+                  <span className="font-semibold text-[#302218]">
                     {formatINR(selectionMetrics.subtotal)}
                   </span>
                 </div>
@@ -268,9 +268,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <span>Estimated Courier Shipping</span>
                   <span className="text-emerald-700 font-semibold">Free Delivery</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#F0C9D3] text-sm sm:text-base font-bold text-[#1F1A1C]">
+                <div className="flex justify-between pt-2 border-t border-[#F4D9A0] text-sm sm:text-base font-bold text-[#302218]">
                   <span>Total Payable</span>
-                  <span className="text-[#8B4F58]">{formatINR(selectionMetrics.total)}</span>
+                  <span className="text-[#7A1830]">{formatINR(selectionMetrics.total)}</span>
                 </div>
               </div>
 
@@ -283,7 +283,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 onClick={handleCheckoutClick}
                 disabled={selectionMetrics.noneSelected}
-                className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-105 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed pressable"
+                className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-105 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed pressable"
               >
                 <span>
                   {selectionMetrics.noneSelected

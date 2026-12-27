@@ -78,7 +78,7 @@ export function initGlobalScrollReveal(
 ): () => void {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
     document
-      .querySelectorAll('.reveal-on-scroll, .stagger-container, .editorial-reveal-mask')
+      .querySelectorAll('.reveal-on-scroll, .stagger-container, .editorial-reveal-mask, .rise')
       .forEach((el) => {
         el.classList.add('is-revealed');
       });
@@ -87,7 +87,7 @@ export function initGlobalScrollReveal(
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document
-      .querySelectorAll('.reveal-on-scroll, .stagger-container, .editorial-reveal-mask')
+      .querySelectorAll('.reveal-on-scroll, .stagger-container, .editorial-reveal-mask, .rise')
       .forEach((el) => {
         el.classList.add('is-revealed');
       });
@@ -108,7 +108,7 @@ export function initGlobalScrollReveal(
 
   const observeElements = () => {
     const targets = document.querySelectorAll(
-      '.reveal-on-scroll:not(.is-revealed), .stagger-container:not(.is-revealed), .editorial-reveal-mask:not(.is-revealed)'
+      '.reveal-on-scroll:not(.is-revealed), .stagger-container:not(.is-revealed), .editorial-reveal-mask:not(.is-revealed), .rise:not(.is-revealed)'
     );
     targets.forEach((el) => observer.observe(el));
   };

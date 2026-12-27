@@ -19,8 +19,8 @@ export const ShippingPolicyPage: React.FC<ShippingPolicyPageProps> = ({ onNaviga
     >
       {/* 1. Overview */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <Truck className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <Truck className="w-5 h-5 text-[#7A1830]" />
           <h2>1. Shipping Service & Delivery Coverage</h2>
         </div>
         <p>
@@ -30,71 +30,71 @@ export const ShippingPolicyPage: React.FC<ShippingPolicyPageProps> = ({ onNaviga
 
       {/* 2. Processing & Dispatch Times */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <Clock className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <Clock className="w-5 h-5 text-[#7A1830]" />
           <h2>2. Order Processing & Dispatch Timelines</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-[#FFF8F9] p-4 rounded-2xl border border-[#F5D8E0] space-y-1.5">
-            <h4 className="font-semibold text-xs text-[#8B4F58] uppercase tracking-wider">
+          <div className="bg-[#FAF4EA] p-4 rounded-2xl border border-[#F4D9A0] space-y-1.5">
+            <h4 className="font-semibold text-xs text-[#7A1830] uppercase tracking-wider">
               In-Stock Showroom Items
             </h4>
-            <p className="text-sm font-bold text-[#1F1A1C]">
+            <p className="text-sm font-bold text-[#302218]">
               1 to 2 Business Days <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span>
             </p>
-            <p className="text-xs text-[#6E6267] font-light">
+            <p className="text-xs text-[#5B4632] font-light">
               Orders placed and payment confirmed for in-stock showroom items are inspected, bubble-wrapped, and handed to the courier within 24–48 hours.
             </p>
           </div>
 
-          <div className="bg-[#FFF8F9] p-4 rounded-2xl border border-[#F5D8E0] space-y-1.5">
-            <h4 className="font-semibold text-xs text-[#8B4F58] uppercase tracking-wider">
+          <div className="bg-[#FAF4EA] p-4 rounded-2xl border border-[#F4D9A0] space-y-1.5">
+            <h4 className="font-semibold text-xs text-[#7A1830] uppercase tracking-wider">
               Custom Bridal Sets & Sizing
             </h4>
-            <p className="text-sm font-bold text-[#1F1A1C]">
+            <p className="text-sm font-bold text-[#302218]">
               2 to 4 Business Days <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span>
             </p>
-            <p className="text-xs text-[#6E6267] font-light">
+            <p className="text-xs text-[#5B4632] font-light">
               Special bangles sizing, custom dori adjustments, or bridal matching sets may require additional preparation before dispatch.
             </p>
           </div>
         </div>
-        <p className="text-xs text-[#6E6267] pt-1">
+        <p className="text-xs text-[#5B4632] pt-1">
           * Note: Orders are dispatched Monday through Saturday. Couriers do not operate pickups on Sundays and official gazetted public holidays in Gujarat.
         </p>
       </section>
 
       {/* 3. Estimated Transit Times */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <MapPin className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <MapPin className="w-5 h-5 text-[#7A1830]" />
           <h2>3. Estimated Delivery Times by Destination</h2>
         </div>
         <p>
           Once your parcel is handed over to our logistics partner, approximate delivery transit times are as follows:
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse border border-[#F5D8E0] rounded-xl overflow-hidden">
+          <table className="w-full text-xs text-left border-collapse border border-[#F4D9A0] rounded-xl overflow-hidden">
             <thead>
-              <tr className="bg-[#FFF0F3] text-[#8B4F58] font-semibold border-b border-[#F5D8E0]">
+              <tr className="bg-[#FAF4EA] text-[#7A1830] font-semibold border-b border-[#F4D9A0]">
                 <th className="p-3">Delivery Zone</th>
                 <th className="p-3">Estimated Transit Days</th>
                 <th className="p-3">Carrier Partner</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F5D8E0] text-[#5A4E53]">
-              <tr className="hover:bg-[#FFF9FA]">
-                <td className="p-3 font-medium text-[#1F1A1C]">Within Saurashtra & Gujarat</td>
+            <tbody className="divide-y divide-[#F4D9A0] text-[#5B4632]">
+              <tr className="hover:bg-[#FAF4EA]">
+                <td className="p-3 font-medium text-[#302218]">Within Saurashtra & Gujarat</td>
                 <td className="p-3">2 to 3 Business Days <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span></td>
                 <td className="p-3">Tirupati / DTDC Express <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span></td>
               </tr>
-              <tr className="hover:bg-[#FFF9FA]">
-                <td className="p-3 font-medium text-[#1F1A1C]">Major Metro Cities (Mumbai, Delhi, etc.)</td>
+              <tr className="hover:bg-[#FAF4EA]">
+                <td className="p-3 font-medium text-[#302218]">Major Metro Cities (Mumbai, Delhi, etc.)</td>
                 <td className="p-3">3 to 5 Business Days <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span></td>
                 <td className="p-3">DTDC / Express Cargo <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span></td>
               </tr>
-              <tr className="hover:bg-[#FFF9FA]">
-                <td className="p-3 font-medium text-[#1F1A1C]">Rest of India & Rural Locations</td>
+              <tr className="hover:bg-[#FAF4EA]">
+                <td className="p-3 font-medium text-[#302218]">Rest of India & Rural Locations</td>
                 <td className="p-3">5 to 7 Business Days <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span></td>
                 <td className="p-3">India Post Speed Post / Regional Courier <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-[10px] font-semibold">[OWNER TO CONFIRM]</span></td>
               </tr>
@@ -105,11 +105,11 @@ export const ShippingPolicyPage: React.FC<ShippingPolicyPageProps> = ({ onNaviga
 
       {/* 4. Shipping Charges */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <Gift className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <Gift className="w-5 h-5 text-[#7A1830]" />
           <h2>4. Shipping Charges & Free Delivery Threshold</h2>
         </div>
-        <ul className="list-disc pl-5 space-y-2 text-[#5A4E53]">
+        <ul className="list-disc pl-5 space-y-2 text-[#5B4632]">
           <li>
             <strong>Standard Shipping Rates:</strong> Standard shipping fee is calculated transparently based on courier weight and destination pin code (typically ranging from ₹60 to ₹120 for standard domestic parcels <span className="font-mono bg-amber-100 text-amber-900 px-1 py-0.5 rounded text-xs font-semibold">[OWNER TO CONFIRM: Standard Shipping Rate]</span>).
           </li>
@@ -124,14 +124,14 @@ export const ShippingPolicyPage: React.FC<ShippingPolicyPageProps> = ({ onNaviga
 
       {/* 5. Safe Packaging Standards */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <PackageCheck className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <PackageCheck className="w-5 h-5 text-[#7A1830]" />
           <h2>5. Safe & Secure Multi-Layer Packaging</h2>
         </div>
         <p>
           Because imitation jewellery contains intricate stone prongs, delicate latches, and fine polish, our packaging protocol includes:
         </p>
-        <ul className="list-disc pl-5 space-y-1.5 text-[#5A4E53]">
+        <ul className="list-disc pl-5 space-y-1.5 text-[#5B4632]">
           <li><strong>Layer 1:</strong> Individual protective plastic wrapping and velvet card support to prevent entanglement.</li>
           <li><strong>Layer 2:</strong> High-density air bubble wrap cushion around every individual jewellery piece.</li>
           <li><strong>Layer 3:</strong> Rigid crush-resistant cardboard box or hard plastic jewellery container.</li>
@@ -141,14 +141,14 @@ export const ShippingPolicyPage: React.FC<ShippingPolicyPageProps> = ({ onNaviga
 
       {/* 6. Parcel Tracking */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <PhoneCall className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <PhoneCall className="w-5 h-5 text-[#7A1830]" />
           <h2>6. Tracking Your Consignment via WhatsApp</h2>
         </div>
         <p>
           Once your parcel is picked up by the courier service, we will promptly message you on WhatsApp with:
         </p>
-        <ol className="list-decimal pl-5 space-y-1 text-[#5A4E53]">
+        <ol className="list-decimal pl-5 space-y-1 text-[#5B4632]">
           <li>Name of the assigned Courier Partner (e.g. DTDC, Tirupati, or India Post).</li>
           <li>Unique Consignment / AWB Tracking Number.</li>
           <li>Direct Web Tracking URL to track your shipment in real time.</li>
@@ -157,8 +157,8 @@ export const ShippingPolicyPage: React.FC<ShippingPolicyPageProps> = ({ onNaviga
 
       {/* 7. Unforeseen Delays */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <AlertCircle className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <AlertCircle className="w-5 h-5 text-[#7A1830]" />
           <h2>7. Delivery Delays & Address Accuracy</h2>
         </div>
         <p>

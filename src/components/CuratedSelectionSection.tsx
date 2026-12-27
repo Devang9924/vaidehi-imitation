@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gem, CheckCircle2, ArrowRight, Sparkles } from 'lucide-react';
+import { Gem, CheckCircle2, ArrowRight } from 'lucide-react';
 
 interface CuratedSelectionSectionProps {
   onShopClick: () => void;
@@ -7,19 +7,14 @@ interface CuratedSelectionSectionProps {
 
 export const CuratedSelectionSection: React.FC<CuratedSelectionSectionProps> = ({ onShopClick }) => {
   return (
-    <section id="curated-selection" className="bg-white py-14 sm:py-20 border-b border-[#F4D9A0]/60 scroll-mt-6 reveal-on-scroll">
+    <section id="curated-selection" className="py-14 sm:py-20 scroll-mt-6 reveal-on-scroll">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header with Coordinated Typography Stagger */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 stagger-heading">
-          <span className="heading-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4EA] border border-[#F4D9A0] text-[#7A1830] text-xs font-semibold uppercase tracking-wider shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#C8792C]" />
-            <span>Showroom Excellence</span>
-          </span>
-          <h2 className="heading-title font-heading text-2xl min-[360px]:text-3xl sm:text-4xl lg:text-5xl text-[#302218] font-semibold mt-2.5">
+        <div className="max-w-3xl mb-10 sm:mb-14 stagger-heading">
+          <h2 className="heading-title lux-title">
             Curated Selection
           </h2>
-          <div className="heading-divider w-20 h-0.5 bg-gradient-to-r from-[#7A1830] via-[#C8792C] to-[#F4D9A0] mx-auto mt-2" />
           <p className="heading-subtitle text-xs sm:text-base text-[#5B4632] mt-2 font-light max-w-2xl mx-auto leading-relaxed">
             Bridal necklace sets, festive ornaments, and heritage pieces handpicked for design, durability, and flawless finish.
           </p>
@@ -44,7 +39,7 @@ export const CuratedSelectionSection: React.FC<CuratedSelectionSectionProps> = (
 
             {/* Feature Points Staggered Entrance */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 stagger-container">
-              <div className="bg-[#FAF4EA]/50 p-4 rounded-2xl border border-[#F4D9A0]/70 space-y-1.5 stagger-card">
+              <div className="glass-card lift p-4 rounded-3xl space-y-1.5 stagger-card">
                 <div className="flex items-center gap-2 text-[#7A1830] font-semibold text-xs sm:text-sm">
                   <Gem className="w-4 h-4 text-[#C8792C]" />
                   <span>Kundan & Polki Finishes</span>
@@ -54,7 +49,7 @@ export const CuratedSelectionSection: React.FC<CuratedSelectionSectionProps> = (
                 </p>
               </div>
 
-              <div className="bg-[#FAF4EA]/50 p-4 rounded-2xl border border-[#F4D9A0]/70 space-y-1.5 stagger-card">
+              <div className="glass-card lift p-4 rounded-3xl space-y-1.5 stagger-card">
                 <div className="flex items-center gap-2 text-[#7A1830] font-semibold text-xs sm:text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                   <span>Micro-Gold Durability</span>
@@ -64,7 +59,7 @@ export const CuratedSelectionSection: React.FC<CuratedSelectionSectionProps> = (
                 </p>
               </div>
 
-              <div className="bg-[#FAF4EA]/50 p-4 rounded-2xl border border-[#F4D9A0]/70 space-y-1.5 stagger-card">
+              <div className="glass-card lift p-4 rounded-3xl space-y-1.5 stagger-card">
                 <div className="flex items-center gap-2 text-[#7A1830] font-semibold text-xs sm:text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                   <span>Skin-Safe & Comfortable</span>
@@ -74,7 +69,7 @@ export const CuratedSelectionSection: React.FC<CuratedSelectionSectionProps> = (
                 </p>
               </div>
 
-              <div className="bg-[#FAF4EA]/50 p-4 rounded-2xl border border-[#F4D9A0]/70 space-y-1.5 stagger-card">
+              <div className="glass-card lift p-4 rounded-3xl space-y-1.5 stagger-card">
                 <div className="flex items-center gap-2 text-[#7A1830] font-semibold text-xs sm:text-sm">
                   <Gem className="w-4 h-4 text-[#C8792C]" />
                   <span>Men's Antique Kadas</span>
@@ -103,7 +98,7 @@ export const CuratedSelectionSection: React.FC<CuratedSelectionSectionProps> = (
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div className="relative rounded-3xl overflow-hidden bg-[#FAF4EA] border-2 border-[#F4D9A0] shadow-lg gold-sweep-container group editorial-reveal-mask">
                 <img
-                  src="/images/featured-polki-choker.jpg"
+                  src="/images/featured-polki-choker.webp"
                   alt="Curated Royal Rajasthani Polki Choker at Vaidehi Imitation"
                   className="w-full h-80 sm:h-96 object-cover object-center group-hover:scale-105 transition-transform duration-700 editorial-zoom-settle"
                   loading="lazy"

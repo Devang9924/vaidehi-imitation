@@ -32,7 +32,7 @@ import {
   type CheckoutCustomerDraft
 } from '../../lib/checkoutDraft';
 import { getCachedStoreSettings } from '../../lib/storeSettings';
-import { createCustomerOrder, saveLocalOrder } from '../../lib/orderService';
+import { placeCodOrder, saveLocalOrder } from '../../lib/orderService';
 import { formatINR } from '../../lib/whatsapp';
 import { BUSINESS_DETAILS } from '../../data/business';
 
@@ -337,7 +337,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   contact: mobileNumber.trim(),
                 },
                 theme: {
-                  color: '#8B4F58',
+                  color: '#7A1830',
                 },
                 handler: async (response: {
                   razorpay_order_id: string;
@@ -432,7 +432,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
       // B. Cash On Delivery (COD)
       if (paymentMethod === 'cod') {
-        const { order, error: orderErr } = await createCustomerOrder({
+        const { order, error: orderErr, code } = await placeCodOrder({
           customer_name: fullName.trim(),
           customer_phone: mobileNumber.trim(),
           shipping_address: address.trim(),
@@ -441,17 +441,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           pincode: pincode.trim(),
           notes: notes.trim(),
           items: orderItems,
-          subtotal: totals.subtotal,
-          shipping_fee: totals.shippingFee,
-          total: totals.total,
-          payment_method: 'cod',
-          payment_status: 'cod_pending',
-          payment_env: 'cod',
-          order_status: 'pending',
         });
 
         if (orderErr || !order) {
-          redirectToError(orderErr || 'Failed to place Cash on Delivery order.', 'COD_ORDER_ERROR', { paymentMethod: 'cod' });
+          redirectToError(orderErr || 'Failed to place Cash on Delivery order.', code || 'COD_ORDER_ERROR', { paymentMethod: 'cod' });
           return;
         }
 
@@ -473,20 +466,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // If entire shopping bag has 0 items
   if (allCartItems.length === 0) {
     return (
-      <div className="min-h-screen bg-[#FFF8F9] flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl border border-[#F5D8E0] p-8 max-w-md w-full text-center space-y-4 shadow-sm">
-          <div className="w-16 h-16 rounded-full bg-[#FFF0F3] border border-[#F5B8C7] flex items-center justify-center mx-auto text-[#8B4F58]">
+      <div className="min-h-screen bg-[#FAF4EA] flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl border border-[#F4D9A0] p-8 max-w-md w-full text-center space-y-4 shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-[#FAF4EA] border border-[#F4D9A0] flex items-center justify-center mx-auto text-[#7A1830]">
             <ShoppingBag className="w-8 h-8" />
           </div>
-          <h2 className="font-heading text-xl font-bold text-[#1F1A1C]">
+          <h2 className="font-heading text-xl font-bold text-[#302218]">
             Your Shopping Bag is Empty
           </h2>
-          <p className="text-xs text-[#6E6267] leading-relaxed">
+          <p className="text-xs text-[#5B4632] leading-relaxed">
             There are no items in your shopping bag to checkout. Please explore our jewellery catalogue to add items.
           </p>
           <button
             onClick={handleBack}
-            className="w-full py-2.5 rounded-full bg-[#8B4F58] text-white text-xs font-semibold hover:bg-[#9E5863] transition-colors cursor-pointer"
+            className="w-full py-2.5 rounded-full bg-[#7A1830] text-white text-xs font-semibold hover:bg-[#611225] transition-colors cursor-pointer"
           >
             Return to Catalogue
           </button>
@@ -496,13 +489,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#FDF9FA] text-[#1F1A1C] antialiased">
+    <div className="min-h-screen bg-[#FAF4EA] text-[#302218] antialiased">
       {/* Top Header */}
-      <header className="bg-white border-b border-[#F5D8E0] sticky top-0 z-20">
+      <header className="bg-white border-b border-[#F4D9A0] sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <button
             onClick={handleBack}
-            className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-[#FFF0F3] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+            className="p-2 rounded-xl text-gray-600 hover:text-gray-900 hover:bg-[#FAF4EA] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Continue Shopping</span>
@@ -510,11 +503,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
           <div className="flex items-center gap-2">
             <img
-              src="/logo.png"
+              src="/logo-160.webp"
               alt="Vaidehi Imitation Logo"
               className="w-8 h-8 rounded-full object-cover shrink-0 border border-[#D4A373] shadow-xs"
             />
-            <span className="font-heading font-bold text-sm sm:text-base text-[#1F1A1C]">
+            <span className="font-heading font-bold text-sm sm:text-base text-[#302218]">
               Secure Checkout
             </span>
           </div>
@@ -534,10 +527,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           <div className="lg:col-span-7 space-y-6">
 
             {/* Delivery Address Card */}
-            <div className="bg-white rounded-3xl border border-[#F5D8E0] p-6 shadow-2xs space-y-4">
+            <div className="bg-white rounded-3xl border border-[#F4D9A0] p-6 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
-                <MapPin className="w-5 h-5 text-[#8B4F58]" />
-                <h2 className="font-heading text-base font-bold text-[#1F1A1C]">
+                <MapPin className="w-5 h-5 text-[#7A1830]" />
+                <h2 className="font-heading text-base font-bold text-[#302218]">
                   Delivery Address & Recipient
                 </h2>
               </div>
@@ -545,8 +538,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Full Name */}
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#4A3F44] flex items-center gap-1">
-                    <User className="w-3.5 h-3.5 text-[#8B4F58]" />
+                  <label className="text-xs font-semibold text-[#5B4632] flex items-center gap-1">
+                    <User className="w-3.5 h-3.5 text-[#7A1830]" />
                     <span>Customer Full Name *</span>
                   </label>
                   <input
@@ -555,15 +548,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     placeholder="e.g. Priyaben Patel"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] ' + (errors.fullName ? 'border-red-400 bg-red-50/30' : 'border-[#F0C9D3]')}
+                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] ' + (errors.fullName ? 'border-red-400 bg-red-50/30' : 'border-[#F4D9A0]')}
                   />
                   {errors.fullName && <p className="text-[11px] text-red-600">{errors.fullName}</p>}
                 </div>
 
                 {/* Mobile Number */}
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#4A3F44] flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5 text-[#8B4F58]" />
+                  <label className="text-xs font-semibold text-[#5B4632] flex items-center gap-1">
+                    <Phone className="w-3.5 h-3.5 text-[#7A1830]" />
                     <span>Mobile Number (for Courier & Updates) *</span>
                   </label>
                   <div className="relative">
@@ -577,7 +570,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       placeholder="9876543210"
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value.replace(/\D/g, ''))}
-                      className={'w-full pl-12 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] ' + (errors.mobileNumber ? 'border-red-400 bg-red-50/30' : 'border-[#F0C9D3]')}
+                      className={'w-full pl-12 pr-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] ' + (errors.mobileNumber ? 'border-red-400 bg-red-50/30' : 'border-[#F4D9A0]')}
                     />
                   </div>
                   {errors.mobileNumber && <p className="text-[11px] text-red-600">{errors.mobileNumber}</p>}
@@ -585,7 +578,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
                 {/* Street Address */}
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#4A3F44]">
+                  <label className="text-xs font-semibold text-[#5B4632]">
                     House / Flat No., Society / Street Name & Landmark *
                   </label>
                   <textarea
@@ -594,40 +587,40 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     placeholder="e.g. 102, Gokul Dham Society, Near Station Road"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] ' + (errors.address ? 'border-red-400 bg-red-50/30' : 'border-[#F0C9D3]')}
+                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] ' + (errors.address ? 'border-red-400 bg-red-50/30' : 'border-[#F4D9A0]')}
                   />
                   {errors.address && <p className="text-[11px] text-red-600">{errors.address}</p>}
                 </div>
 
                 {/* City */}
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#4A3F44]">City / Town *</label>
+                  <label className="text-xs font-semibold text-[#5B4632]">City / Town *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Botad, Bhavnagar, Ahmedabad"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] ' + (errors.city ? 'border-red-400 bg-red-50/30' : 'border-[#F0C9D3]')}
+                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] ' + (errors.city ? 'border-red-400 bg-red-50/30' : 'border-[#F4D9A0]')}
                   />
                   {errors.city && <p className="text-[11px] text-red-600">{errors.city}</p>}
                 </div>
 
                 {/* State */}
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#4A3F44]">State *</label>
+                  <label className="text-xs font-semibold text-[#5B4632]">State *</label>
                   <input
                     type="text"
                     required
                     value={stateName}
                     onChange={(e) => setStateName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830]"
                   />
                 </div>
 
                 {/* PIN Code */}
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#4A3F44]">
+                  <label className="text-xs font-semibold text-[#5B4632]">
                     6-Digit Postal PIN Code *
                   </label>
                   <input
@@ -637,14 +630,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     placeholder="364740"
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] ' + (errors.pincode ? 'border-red-400 bg-red-50/30' : 'border-[#F0C9D3]')}
+                    className={'w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] ' + (errors.pincode ? 'border-red-400 bg-red-50/30' : 'border-[#F4D9A0]')}
                   />
                   {errors.pincode && <p className="text-[11px] text-red-600">{errors.pincode}</p>}
                 </div>
 
                 {/* Special Delivery Notes */}
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#4A3F44]">
+                  <label className="text-xs font-semibold text-[#5B4632]">
                     Special Order Notes / Sizing Requests (Optional)
                   </label>
                   <input
@@ -652,17 +645,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     placeholder="e.g. Ring size 14, or deliver after 5 PM"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm bg-[#FFFDFC] focus:outline-hidden focus:ring-2 focus:ring-[#7A1830]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Payment Method Card: Only Genuine Available Methods in Online Mode */}
-            <div className="bg-white rounded-3xl border border-[#F5D8E0] p-6 shadow-2xs space-y-4">
+            <div className="bg-white rounded-3xl border border-[#F4D9A0] p-6 shadow-2xs space-y-4">
               <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
-                <CreditCard className="w-5 h-5 text-[#8B4F58]" />
-                <h2 className="font-heading text-base font-bold text-[#1F1A1C]">
+                <CreditCard className="w-5 h-5 text-[#7A1830]" />
+                <h2 className="font-heading text-base font-bold text-[#302218]">
                   Select Payment Method
                 </h2>
               </div>
@@ -682,7 +675,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   {/* 1. Razorpay Option */}
                   {hasRazorpay && (
                     <label
-                      className={'flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ' + (paymentMethod === 'razorpay' ? 'border-[#8B4F58] bg-[#FFF8F9] ring-2 ring-[#8B4F58]/20' : 'border-[#F0C9D3] bg-white hover:bg-gray-50')}
+                      className={'flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ' + (paymentMethod === 'razorpay' ? 'border-[#7A1830] bg-[#FAF4EA] ring-2 ring-[#7A1830]/20' : 'border-[#F4D9A0] bg-white hover:bg-gray-50')}
                     >
                       <input
                         type="radio"
@@ -690,18 +683,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         value="razorpay"
                         checked={paymentMethod === 'razorpay'}
                         onChange={() => setPaymentMethod('razorpay')}
-                        className="mt-1 text-[#8B4F58] focus:ring-[#8B4F58]"
+                        className="mt-1 text-[#7A1830] focus:ring-[#7A1830]"
                       />
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-xs sm:text-sm text-[#1F1A1C]">
+                          <span className="font-semibold text-xs sm:text-sm text-[#302218]">
                             Razorpay Online Payment (UPI, Cards, NetBanking)
                           </span>
                           <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
                             Instant Confirmation
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#6E6267] mt-1">
+                        <p className="text-[11px] text-[#5B4632] mt-1">
                           Pay securely with Google Pay, PhonePe, Paytm, Debit/Credit Card, or NetBanking via official Razorpay modal.
                         </p>
                       </div>
@@ -711,7 +704,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   {/* 2. Cash on Delivery (COD) Option */}
                   {hasCod && (
                     <label
-                      className={'flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ' + (paymentMethod === 'cod' ? 'border-[#8B4F58] bg-[#FFF8F9] ring-2 ring-[#8B4F58]/20' : 'border-[#F0C9D3] bg-white hover:bg-gray-50')}
+                      className={'flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ' + (paymentMethod === 'cod' ? 'border-[#7A1830] bg-[#FAF4EA] ring-2 ring-[#7A1830]/20' : 'border-[#F4D9A0] bg-white hover:bg-gray-50')}
                     >
                       <input
                         type="radio"
@@ -719,18 +712,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         value="cod"
                         checked={paymentMethod === 'cod'}
                         onChange={() => setPaymentMethod('cod')}
-                        className="mt-1 text-[#8B4F58] focus:ring-[#8B4F58]"
+                        className="mt-1 text-[#7A1830] focus:ring-[#7A1830]"
                       />
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-xs sm:text-sm text-[#1F1A1C]">
+                          <span className="font-semibold text-xs sm:text-sm text-[#302218]">
                             Cash on Delivery (COD)
                           </span>
                           <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full font-bold">
                             Pay Upon Delivery
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#6E6267] mt-1">
+                        <p className="text-[11px] text-[#5B4632] mt-1">
                           Pay in cash when your parcel is delivered by our courier partner.
                         </p>
                       </div>
@@ -749,15 +742,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           {/* Right Column: Order Summary & Placement with Multi-product selection controls */}
           <div className="lg:col-span-5 space-y-6">
 
-            <div className="bg-white rounded-3xl border border-[#F5D8E0] p-6 shadow-2xs space-y-5 sticky top-24">
+            <div className="bg-white rounded-3xl border border-[#F4D9A0] p-6 shadow-2xs space-y-5 sticky top-24">
 
               {/* Summary Header with Select All / Deselect All */}
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div>
-                  <h2 className="font-heading text-base font-bold text-[#1F1A1C]">
+                  <h2 className="font-heading text-base font-bold text-[#302218]">
                     Order Summary
                   </h2>
-                  <span className="text-[11px] text-[#8B4F58] font-semibold">
+                  <span className="text-[11px] text-[#7A1830] font-semibold">
                     {selectionMetrics.selectedCount} of {selectionMetrics.totalItemsCount} pieces selected ({selectionMetrics.selectedQuantity} {selectionMetrics.selectedQuantity === 1 ? 'item' : 'items'})
                   </span>
                 </div>
@@ -766,11 +759,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   <button
                     type="button"
                     onClick={() => selectAllCartItems(!selectionMetrics.allSelected)}
-                    className="flex items-center gap-1.5 text-xs text-[#8B4F58] hover:text-[#6A3940] font-semibold transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs text-[#7A1830] hover:text-[#611225] font-semibold transition-colors cursor-pointer"
                   >
                     {selectionMetrics.allSelected ? (
                       <>
-                        <CheckSquare className="w-4 h-4 text-[#8B4F58]" />
+                        <CheckSquare className="w-4 h-4 text-[#7A1830]" />
                         <span>Deselect All</span>
                       </>
                     ) : (
@@ -790,42 +783,42 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   return (
                     <div
                       key={item.id}
-                      className={'flex gap-3 text-xs items-center p-2.5 rounded-2xl transition-all border ' + (isSelected ? 'border-[#F5D8E0] bg-[#FFFDFC]' : 'border-gray-200 bg-gray-50/60 opacity-60')}
+                      className={'flex gap-3 text-xs items-center p-2.5 rounded-2xl transition-all border ' + (isSelected ? 'border-[#F4D9A0] bg-[#FFFDFC]' : 'border-gray-200 bg-gray-50/60 opacity-60')}
                     >
                       {/* Selection Checkbox */}
                       <button
                         type="button"
                         onClick={() => toggleCartItemSelection(item.id)}
-                        className="text-[#8B4F58] hover:scale-110 transition-transform shrink-0 p-0.5 cursor-pointer"
+                        className="text-[#7A1830] hover:scale-110 transition-transform shrink-0 p-0.5 cursor-pointer"
                         aria-label={isSelected ? ('Deselect ' + item.product.name) : ('Select ' + item.product.name)}
                       >
                         {isSelected ? (
-                          <CheckSquare className="w-4 h-4 text-[#8B4F58]" />
+                          <CheckSquare className="w-4 h-4 text-[#7A1830]" />
                         ) : (
                           <Square className="w-4 h-4 text-gray-400" />
                         )}
                       </button>
 
-                      <div className="w-12 h-12 rounded-lg bg-[#FFF5F8] border border-[#F0C9D3] p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
+                      <div className="w-12 h-12 rounded-lg bg-[#FAF4EA] border border-[#F4D9A0] p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
                         <img
-                          src={item.selectedImageUrl || (item.product.images && item.product.images[0]) || '/images/sample-necklace-1.jpg'}
+                          src={item.selectedImageUrl || (item.product.images && item.product.images[0]) || '/images/sample-necklace-1.webp'}
                           alt={item.product.name}
                           className="w-full h-full object-contain"
                           onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.jpg';
+                            (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.webp';
                           }}
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <span className="font-mono text-[10px] text-[#8B4F58] block truncate font-bold">
+                        <span className="font-mono text-[10px] text-[#7A1830] block truncate font-bold">
                           {item.product.code}
                         </span>
-                        <h4 className="font-medium text-[#1F1A1C] truncate leading-tight">
+                        <h4 className="font-medium text-[#302218] truncate leading-tight">
                           {item.product.name}
                         </h4>
                         <span className="text-gray-500 text-[10px]">Qty: {item.quantity}</span>
                       </div>
-                      <span className="font-bold text-[#1F1A1C] shrink-0">
+                      <span className="font-bold text-[#302218] shrink-0">
                         {formatINR(item.unit_price * item.quantity)}
                       </span>
                     </div>
@@ -842,24 +835,24 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               )}
 
               {/* Financial Calculation */}
-              <div className="space-y-2 pt-3 border-t border-gray-100 text-xs text-[#5A4E53]">
+              <div className="space-y-2 pt-3 border-t border-gray-100 text-xs text-[#5B4632]">
                 <div className="flex justify-between">
                   <span>Selected Pieces</span>
-                  <span className="font-semibold text-[#1F1A1C]">
+                  <span className="font-semibold text-[#302218]">
                     {totals.totalQuantity} {totals.totalQuantity === 1 ? 'piece' : 'pieces'}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-[#1F1A1C]">{formatINR(totals.subtotal)}</span>
+                  <span className="font-semibold text-[#302218]">{formatINR(totals.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Courier Delivery Charges</span>
                   <span className="text-emerald-700 font-semibold">Free Delivery</span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-[#F0C9D3] text-base font-bold text-[#1F1A1C]">
+                <div className="flex justify-between pt-2 border-t border-[#F4D9A0] text-base font-bold text-[#302218]">
                   <span>Total Payable</span>
-                  <span className="text-[#8B4F58]">{formatINR(totals.total)}</span>
+                  <span className="text-[#7A1830]">{formatINR(totals.total)}</span>
                 </div>
               </div>
 
@@ -867,7 +860,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || !hasAnyPaymentMethod || !paymentMethod || selectionMetrics.noneSelected}
-                className="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-105 active:scale-98 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer pressable"
+                className="w-full py-3.5 px-4 rounded-full bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-105 active:scale-98 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer pressable"
               >
                 {isSubmitting ? (
                   <>

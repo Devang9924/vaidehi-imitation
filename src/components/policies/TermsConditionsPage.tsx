@@ -19,8 +19,8 @@ export const TermsConditionsPage: React.FC<TermsConditionsPageProps> = ({ onNavi
     >
       {/* 1. Introduction & Agreement */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <FileText className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <FileText className="w-5 h-5 text-[#7A1830]" />
           <h2>1. Introduction & Agreement</h2>
         </div>
         <p>
@@ -33,15 +33,15 @@ export const TermsConditionsPage: React.FC<TermsConditionsPageProps> = ({ onNavi
 
       {/* 2. Imitation Jewellery Specifications & Craftsmanship */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <Sparkles className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <Sparkles className="w-5 h-5 text-[#7A1830]" />
           <h2>2. Imitation Jewellery Craftsmanship & Product Disclaimers</h2>
         </div>
         <p>
           <strong>Nature of Products:</strong> All jewellery items showcased by {BUSINESS_DETAILS.brandName} (including bridal necklace sets, Kundan chokers, Rajputi kadas, bangles, juda pins, earrings, and rings) are <strong>premium fashion & imitation jewellery</strong> crafted from brass, copper, copper-alloy, micro gold-plating, artificial stones, simulated pearls, and Kundan-polki glass work.
         </p>
-        <div className="bg-[#FFF8F9] rounded-2xl p-4 border border-[#F5D8E0] space-y-2 text-xs text-[#5A4E53]">
-          <p className="font-semibold text-[#8B4F58]">
+        <div className="bg-[#FAF4EA] rounded-2xl p-4 border border-[#F4D9A0] space-y-2 text-xs text-[#5B4632]">
+          <p className="font-semibold text-[#7A1830]">
             Please take note of the following natural characteristics of imitation jewellery:
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
@@ -60,11 +60,11 @@ export const TermsConditionsPage: React.FC<TermsConditionsPageProps> = ({ onNavi
 
       {/* 3. Pricing & Currency */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <Scale className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <Scale className="w-5 h-5 text-[#7A1830]" />
           <h2>3. Pricing, Currency & Taxes</h2>
         </div>
-        <ul className="list-disc pl-5 space-y-2 text-[#5A4E53]">
+        <ul className="list-disc pl-5 space-y-2 text-[#5B4632]">
           <li>
             <strong>Currency:</strong> All prices listed on our website and WhatsApp quotes are quoted in <strong>Indian Rupees (INR / ₹)</strong>.
           </li>
@@ -79,27 +79,27 @@ export const TermsConditionsPage: React.FC<TermsConditionsPageProps> = ({ onNavi
 
       {/* 4. Orders & Acceptance */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <ShoppingBag className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <ShoppingBag className="w-5 h-5 text-[#7A1830]" />
           <h2>4. Orders & Mutual Acceptance</h2>
         </div>
         <p>
           Placing an item inquiry through our website creates an itemized WhatsApp draft message. An order is considered legally placed and confirmed only when:
         </p>
-        <ol className="list-decimal pl-5 space-y-1.5 text-[#5A4E53]">
+        <ol className="list-decimal pl-5 space-y-1.5 text-[#5B4632]">
           <li>Both parties mutually confirm product availability, bangles/ring sizing, and delivery address on WhatsApp.</li>
           <li>The agreed payment or advance deposit is received and confirmed by the showroom.</li>
           <li>Our showroom generates a formal order acknowledgment or parcel dispatch note.</li>
         </ol>
-        <p className="text-xs text-[#6E6267]">
+        <p className="text-xs text-[#5B4632]">
           We reserve the right to limit order quantities or decline orders where stock has depleted, addresses are unreachable by couriers, or unauthorized commercial resale is suspected.
         </p>
       </section>
 
       {/* 5. Payment Terms */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <CheckCircle className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <CheckCircle className="w-5 h-5 text-[#7A1830]" />
           <h2>5. Payment Terms</h2>
         </div>
         <p>
@@ -112,27 +112,27 @@ export const TermsConditionsPage: React.FC<TermsConditionsPageProps> = ({ onNavi
 
       {/* 6. Limitation of Liability */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <ShieldAlert className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <ShieldAlert className="w-5 h-5 text-[#7A1830]" />
           <h2>6. Limitation of Liability</h2>
         </div>
         <p>
           To the maximum extent permitted by applicable Indian law, {BUSINESS_DETAILS.brandName} and its proprietor shall not be liable for:
         </p>
-        <ul className="list-disc pl-5 space-y-1.5 text-[#5A4E53]">
+        <ul className="list-disc pl-5 space-y-1.5 text-[#5B4632]">
           <li>Any indirect, incidental, or consequential damages arising from delays caused by third-party courier companies, natural weather emergencies, or transport strikes.</li>
           <li>Allergic skin reactions resulting from metallic components or individual skin sensitivities. Customers with known copper or brass allergies are advised to take appropriate precautions.</li>
           <li>Wear and tear, color fading, or plating damage caused by neglect or improper storage with perfumes, lotions, or water.</li>
         </ul>
-        <p className="text-xs text-[#6E6267]">
+        <p className="text-xs text-[#5B4632]">
           In all circumstances, our maximum financial liability shall strictly not exceed the invoice price actually paid by the customer for the specific item in dispute.
         </p>
       </section>
 
       {/* 7. Governing Law & Jurisdiction */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2 text-[#8B4F58] font-heading font-bold text-lg border-b border-[#F5D8E0] pb-2">
-          <AlertCircle className="w-5 h-5 text-[#8B4F58]" />
+        <div className="flex items-center gap-2 text-[#7A1830] font-heading font-bold text-lg border-b border-[#F4D9A0] pb-2">
+          <AlertCircle className="w-5 h-5 text-[#7A1830]" />
           <h2>7. Governing Law & Jurisdiction</h2>
         </div>
         <p>
@@ -141,9 +141,9 @@ export const TermsConditionsPage: React.FC<TermsConditionsPageProps> = ({ onNavi
       </section>
 
       {/* 8. Contact for Legal Matters */}
-      <section className="space-y-2 bg-[#FFF0F3] p-4 rounded-2xl border border-[#F5B8C7] text-xs">
-        <p className="font-semibold text-[#8B4F58]">Questions regarding Terms & Conditions:</p>
-        <p className="text-[#5A4E53]">
+      <section className="space-y-2 bg-[#FAF4EA] p-4 rounded-2xl border border-[#F4D9A0] text-xs">
+        <p className="font-semibold text-[#7A1830]">Questions regarding Terms & Conditions:</p>
+        <p className="text-[#5B4632]">
           Please contact <strong>{BUSINESS_DETAILS.ownerName}</strong> at our showroom in Dhasa Junction or via WhatsApp at <strong>{BUSINESS_DETAILS.formattedPhone}</strong>.
         </p>
       </section>

@@ -520,7 +520,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
                   alt={`Photo ${idx + 1}`}
                   className="w-full h-full object-contain"
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.jpg';
+                    (e.currentTarget as HTMLImageElement).src = '/images/sample-necklace-1.webp';
                   }}
                 />
                 <button

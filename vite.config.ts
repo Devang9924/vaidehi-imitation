@@ -36,6 +36,27 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use(async (req, res, next) => {
             const url = req.url ? req.url.split('?')[0] : '';
 
+            // 0. Cash on Delivery: runs the same file that Vercel runs
+            if (url === '/api/create-cod-order') {
+              Object.assign(process.env, loadEnv(mode, process.cwd(), ''));
+              let raw = '';
+              for await (const chunk of req) raw += chunk;
+              const vercelRes = Object.assign(res, {
+                status(code: number) {
+                  res.statusCode = code;
+                  return vercelRes;
+                },
+                json(data: unknown) {
+                  res.setHeader('Content-Type', 'application/json');
+                  res.end(JSON.stringify(data));
+                  return vercelRes;
+                },
+              });
+              const { default: handler } = await server.ssrLoadModule('/api/create-cod-order.ts');
+              await handler(Object.assign(req, { body: raw }), vercelRes);
+              return;
+            }
+
             // 1. Order Creation Endpoint
             if (url === '/api/create-order' || url === '/api/create-razorpay-order') {
               if (req.method !== 'POST') {

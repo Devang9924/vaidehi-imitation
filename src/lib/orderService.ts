@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
-import type { Order, OrderStatus, PaymentStatus, PaymentEnvironment } from '../types';
+import type { Order, OrderItem, OrderStatus, PaymentStatus, PaymentEnvironment } from '../types';
 
 const LOCAL_ORDERS_KEY = 'vaidehi_local_orders_v1';
 
@@ -42,166 +42,40 @@ export const getOrderPaymentEnvironment = (order: Order): PaymentEnvironment => 
   return 'unknown';
 };
 
-/**
- * Generate a clean, unique order reference number: e.g. VI-M1K2-8492
- */
-export const generateOrderNumber = (): string => {
-  const timeCode = Date.now().toString(36).toUpperCase().slice(-4);
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  return `VI-${timeCode}-${randomSuffix}`;
-};
+export interface CodOrderRequest {
+  customer_name: string;
+  customer_phone: string;
+  shipping_address: string;
+  city: string;
+  state: string;
+  pincode: string;
+  notes: string;
+  items: OrderItem[];
+}
 
 /**
- * Submit and persist a customer checkout order.
- * Prevents accidental duplicate submissions and duplicate orders on repeated verification callbacks.
- * Enforces unforgeable status: COD is always cod_pending/pending; direct inserts can never forge confirmed orders.
+ * Place a Cash on Delivery order through the server, which sets the prices and total.
+ * Success is returned only when the order is saved in the shop's database.
  */
-export const createCustomerOrder = async (
-  orderInput: Omit<Order, 'id' | 'order_number' | 'created_at' | 'updated_at'>
-): Promise<{ success: boolean; order: Order | null; error: string | null }> => {
-  // Check local cache for duplicate payment ID
-  if (orderInput.razorpay_payment_id) {
-    const local = getLocalOrders();
-    const existing = local.find((o) => o.razorpay_payment_id === orderInput.razorpay_payment_id);
-    if (existing) {
-      return { success: true, order: existing, error: null };
-    }
-  }
-
-  // Check Supabase if configured for duplicate payment ID
-  if (orderInput.razorpay_payment_id && isSupabaseConfigured() && supabase) {
-    try {
-      const { data: existingDb } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('razorpay_payment_id', orderInput.razorpay_payment_id)
-        .maybeSingle();
-
-      if (existingDb) {
-        const orderObj: Order = {
-          id: existingDb.id,
-          order_number: existingDb.order_number,
-          customer_name: existingDb.customer_name,
-          customer_phone: existingDb.customer_phone,
-          shipping_address: existingDb.shipping_address,
-          city: existingDb.city,
-          state: existingDb.state,
-          pincode: existingDb.pincode,
-          notes: existingDb.notes,
-          items: Array.isArray(existingDb.items) ? existingDb.items : [],
-          subtotal: Number(existingDb.subtotal),
-          shipping_fee: Number(existingDb.shipping_fee || 0),
-          total: Number(existingDb.total),
-          payment_method: existingDb.payment_method,
-          payment_status: existingDb.payment_status,
-          order_status: existingDb.order_status,
-          payment_env: existingDb.payment_env || 'unknown',
-          razorpay_order_id: existingDb.razorpay_order_id,
-          razorpay_payment_id: existingDb.razorpay_payment_id,
-          created_at: existingDb.created_at,
-          updated_at: existingDb.updated_at,
-        };
-        saveLocalOrder(orderObj);
-        return { success: true, order: orderObj, error: null };
-      }
-    } catch {
-      // Continue to fresh insert
-    }
-  }
-
-  const orderNumber = generateOrderNumber();
-  const now = new Date().toISOString();
-
-  const resolvedEnv: PaymentEnvironment = orderInput.payment_env || (
-    orderInput.payment_method === 'cod'
-      ? 'cod'
-      : orderInput.payment_method === 'whatsapp'
-        ? 'whatsapp'
-        : 'unknown'
-  );
-
-  // Security enforcement: sanitize statuses for direct client creations
-  let safePaymentStatus: PaymentStatus = 'pending';
-  let safeOrderStatus: OrderStatus = 'pending';
-
-  if (orderInput.payment_method === 'cod') {
-    safePaymentStatus = 'cod_pending';
-    safeOrderStatus = 'pending';
-  } else if (orderInput.payment_method === 'whatsapp') {
-    safePaymentStatus = 'pending';
-    safeOrderStatus = 'pending';
-  } else if (orderInput.payment_method === 'razorpay') {
-    // Client-side code can never mark an online order as verified or confirmed.
-    // Online orders are strictly verified and confirmed on the server.
-    safePaymentStatus = 'pending';
-    safeOrderStatus = 'pending';
-  }
-
-  const newOrder: Order = {
-    ...orderInput,
-    id: `local-ord-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    order_number: orderNumber,
-    payment_status: safePaymentStatus,
-    order_status: safeOrderStatus,
-    payment_env: resolvedEnv,
-    created_at: now,
-    updated_at: now,
-  };
-
-  // Always save locally first as reliable backup
-  saveLocalOrder(newOrder);
-
-  if (!isSupabaseConfigured() || !supabase) {
-    return { success: true, order: newOrder, error: null };
-  }
-
+export const placeCodOrder = async (
+  request: CodOrderRequest
+): Promise<{ order: Order | null; error: string | null; code?: string }> => {
   try {
-    const payload = {
-      order_number: newOrder.order_number,
-      customer_name: newOrder.customer_name.trim(),
-      customer_phone: newOrder.customer_phone.trim(),
-      shipping_address: newOrder.shipping_address.trim(),
-      city: newOrder.city.trim(),
-      state: newOrder.state.trim() || 'Gujarat',
-      pincode: newOrder.pincode.trim(),
-      notes: newOrder.notes?.trim() || '',
-      items: newOrder.items,
-      subtotal: newOrder.subtotal,
-      shipping_fee: newOrder.shipping_fee,
-      total: newOrder.total,
-      payment_method: newOrder.payment_method,
-      payment_status: newOrder.payment_status,
-      payment_env: newOrder.payment_env,
-      order_status: newOrder.order_status,
-      razorpay_order_id: newOrder.razorpay_order_id || null,
-      razorpay_payment_id: newOrder.razorpay_payment_id || null,
-    };
-
-    const { data, error } = await supabase
-      .from('orders')
-      .insert([payload])
-      .select('id, order_number, created_at')
-      .maybeSingle();
-
-    if (error) {
-      console.warn('Supabase order insert notice (saved in local backup):', error.message);
-      return { success: true, order: newOrder, error: null };
+    const response = await fetch('/api/create-cod-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.order) {
+      return { order: null, error: data.error || 'Your order was not saved. Please try again.', code: data.code };
     }
-
-    if (data) {
-      const persistedOrder: Order = {
-        ...newOrder,
-        id: data.id,
-        created_at: data.created_at || now,
-      };
-      saveLocalOrder(persistedOrder);
-      return { success: true, order: persistedOrder, error: null };
-    }
-
-    return { success: true, order: newOrder, error: null };
-  } catch (err: any) {
-    console.error('Order creation error:', err);
-    return { success: true, order: newOrder, error: null };
+    const now = new Date().toISOString();
+    const order: Order = { ...data.order, id: data.order.order_number, created_at: now, updated_at: now };
+    saveLocalOrder(order);
+    return { order, error: null };
+  } catch {
+    return { order: null, error: 'Could not reach the shop. Please check your internet and try again.' };
   }
 };
 

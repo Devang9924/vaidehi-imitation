@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { compressImage } from './image';
 import type { Product, CustomerReview, ReviewFormData, ReviewStatus } from '../types';
 
 
@@ -257,14 +258,20 @@ export const uploadProductImage = async (file: File): Promise<{ url: string | nu
   }
 
   try {
-    const ext = file.name.split('.').pop() || 'jpg';
+    if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type)) {
+      return { url: null, error: 'Please choose a JPG, PNG or WebP photo' };
+    }
+    const photo = await compressImage(file);
+    const ext = photo.type.split('/')[1].replace('jpeg', 'jpg');
     const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
     const filePath = `products/${filename}`;
 
     const { error: uploadError } = await supabase.storage
       .from('product-images')
-      .upload(filePath, file, {
-        cacheControl: '3600',
+      .upload(filePath, photo, {
+        contentType: photo.type,
+        // File names are unique, so browsers can keep photos for a year
+        cacheControl: '31536000',
         upsert: false,
       });
 
