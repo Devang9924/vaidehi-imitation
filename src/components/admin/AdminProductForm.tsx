@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Upload, Check, Tag, Image as ImageIcon, AlertTriangle, Info } from 'lucide-react';
+import { Star, X, Upload, Check, Tag, Image as ImageIcon, AlertTriangle, Info } from 'lucide-react';
 import type { Product, SpecificCategory, JewelleryCategory } from '../../types';
 import { uploadProductImage, isSupabaseConfigured } from '../../lib/supabase';
 import { getDiscountPercentage } from '../../lib/whatsapp';
@@ -77,8 +77,14 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
   // Handle adding image via URL
   const handleAddImageUrl = () => {
-    if (!imageUrlInput.trim()) return;
-    setImages([...images, imageUrlInput.trim()]);
+    const url = imageUrlInput.trim();
+    if (!url) return;
+    if (!/^https:\/\/\S+$/i.test(url)) {
+      setUploadError('The photo link must start with https://');
+      return;
+    }
+    setUploadError(null);
+    setImages([...images, url]);
     setImageUrlInput('');
   };
 
@@ -89,6 +95,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
     setUploadError(null);
     setIsUploadingImage(true);
+    const problems: string[] = [];
 
     try {
       const isConnected = isSupabaseConfigured();
@@ -100,7 +107,8 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
           // Upload to Supabase Storage bucket 'product-images'
           const { url, error } = await uploadProductImage(file);
           if (error) {
-            setUploadError(`Failed to upload ${file.name}: ${error}`);
+            problems.push(`${file.name}: ${error}`);
+            setUploadError(problems.join('. '));
           } else if (url) {
             setImages((prev) => [...prev, url]);
           }
@@ -124,15 +132,24 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
     }
   };
 
+  // The first photo is the one customers see on the product card
+  const handleMakeMain = (index: number) => {
+    setImages([images[index], ...images.filter((_, i) => i !== index)]);
+  };
+
   const handleRemoveImage = (indexToRemove: number) => {
     setImages(images.filter((_, idx) => idx !== indexToRemove));
   };
+
+  // "CODE:- 235551" and "D -9312103" are saved as "235551" and "D-9312103"
+  const cleanCode = (value: string) =>
+    value.trim().toUpperCase().replace(/^CODE\s*:?\s*-?\s*/, '').replace(/\s*-\s*/g, '-');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
-    if (!code.trim()) {
+    if (!cleanCode(code)) {
       setFormError('Please provide a unique product code (e.g. VI-NK-101)');
       return;
     }
@@ -155,7 +172,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
     try {
       await onSave({
-        code: code.trim().toUpperCase(),
+        code: cleanCode(code),
         name: name.trim(),
         gender,
         category,
@@ -174,19 +191,19 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
     <form onSubmit={handleSubmit} className="space-y-6 text-left p-4 sm:p-6 bg-white">
       
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#F5D8E0]">
+      <div className="flex items-center justify-between pb-3 border-b border-[#F4D9A0]">
         <div>
-          <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#1F1A1C]">
+          <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#302218]">
             {initialProduct ? 'Edit Jewellery Product' : 'Add New Jewellery Product'}
           </h3>
-          <p className="text-xs text-[#6E6267] mt-0.5">
+          <p className="text-xs text-[#5B4632] mt-0.5">
             Fill in the details below. Changes appear immediately on the public catalogue.
           </p>
         </div>
       </div>
 
       {formError && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+        <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
           {formError}
         </div>
       )}
@@ -196,7 +213,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
         
         {/* Product Code */}
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label className="block text-xs font-semibold text-[#5B4632] mb-1">
             Product Code (Unique) <span className="text-red-500">*</span>
           </label>
           <input
@@ -205,13 +222,13 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
             placeholder="e.g. VI-NK-101, VI-KD-201"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
           />
         </div>
 
         {/* Product Name */}
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label className="block text-xs font-semibold text-[#5B4632] mb-1">
             Product Name <span className="text-red-500">*</span>
           </label>
           <input
@@ -220,13 +237,13 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
             placeholder="e.g. Royal Kundan Choker Necklace Set"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
           />
         </div>
 
         {/* Gender */}
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label className="block text-xs font-semibold text-[#5B4632] mb-1">
             Target Gender <span className="text-red-500">*</span>
           </label>
           <select
@@ -244,13 +261,13 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
                 }
               }
             }}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
           >
             <option value="Female">Female (Women's Jewellery)</option>
             <option value="Male">Male (Men's Jewellery)</option>
             <option value="Unisex">Unisex (All Collections)</option>
           </select>
-          <span className="text-[11px] text-[#8B4F58] mt-1 block">
+          <span className="text-xs text-[#7A1830] mt-1 block">
             Filters available jewellery categories below automatically.
           </span>
         </div>
@@ -258,17 +275,17 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
         {/* Category */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-xs font-semibold text-[#4A3F44]">
+            <label className="block text-xs font-semibold text-[#5B4632]">
               Jewellery Category <span className="text-red-500">*</span>
             </label>
             {isLoadingCategories && (
-              <span className="text-[10px] text-gray-400">Loading categories...</span>
+              <span className="text-xs text-gray-500">Loading categories...</span>
             )}
           </div>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
           >
             {(() => {
               const activeCats = categories.filter((c) => c.is_active);
@@ -348,7 +365,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
             if (currentObj && !currentObj.is_active) {
               return (
-                <div className="mt-1.5 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-start gap-1.5">
+                <div className="mt-1.5 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600 mt-0.5" />
                   <span>
                     Category <strong>"{category}"</strong> is currently deactivated. Customers won't see it in public filters until reactivated.
@@ -359,7 +376,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
             if (gender === 'Unisex' && currentObj && currentObj.gender !== 'All') {
               return (
-                <div className="mt-1.5 p-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-[11px] flex items-start gap-1.5">
+                <div className="mt-1.5 p-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs flex items-start gap-1.5">
                   <Info className="w-3.5 h-3.5 shrink-0 text-blue-600 mt-0.5" />
                   <span>
                     <strong>Compatibility Notice:</strong> "{category}" is categorized as <strong>{currentObj.gender}</strong>, but is being assigned to a Unisex product.
@@ -370,7 +387,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
             if (gender === 'Female' && currentObj && currentObj.gender === 'Male') {
               return (
-                <div className="mt-1.5 p-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] flex items-start gap-1.5">
+                <div className="mt-1.5 p-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-500 mt-0.5" />
                   <span>
                     <strong>Gender Mismatch:</strong> "{category}" is assigned for Male jewellery only, but this product is marked Female.
@@ -381,7 +398,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
             if (gender === 'Male' && currentObj && currentObj.gender === 'Female') {
               return (
-                <div className="mt-1.5 p-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] flex items-start gap-1.5">
+                <div className="mt-1.5 p-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-500 mt-0.5" />
                   <span>
                     <strong>Gender Mismatch:</strong> "{category}" is assigned for Female jewellery only, but this product is marked Male.
@@ -397,10 +414,10 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
       </div>
 
       {/* Pricing: MRP & Selling Price */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#FFF9FA] border border-[#F5D8E0]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-[#FAF4EA] border border-[#F4D9A0]">
         
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label className="block text-xs font-semibold text-[#5B4632] mb-1">
             Original Price / MRP (₹) <span className="text-red-500">*</span>
           </label>
           <input
@@ -410,12 +427,12 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
             placeholder="e.g. 2999"
             value={originalPrice}
             onChange={(e) => setOriginalPrice(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label className="block text-xs font-semibold text-[#5B4632] mb-1">
             Selling Price (₹) <span className="text-red-500">*</span>
           </label>
           <input
@@ -425,17 +442,17 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
             placeholder="e.g. 1999"
             value={sellingPrice}
             onChange={(e) => setSellingPrice(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
           />
         </div>
 
         {/* Calculated Discount Pill */}
         <div className="flex flex-col justify-end">
-          <div className="p-2.5 rounded-xl bg-white border border-[#F0C9D3] text-center">
-            <span className="text-[10px] uppercase font-bold text-[#6E6267] block">
+          <div className="p-2.5 rounded-xl bg-white border border-[#F4D9A0] text-center">
+            <span className="text-xs uppercase font-bold text-[#5B4632] block">
               Calculated Discount
             </span>
-            <span className="text-sm font-bold text-[#8B4F58] flex items-center justify-center gap-1">
+            <span className="text-sm font-bold text-[#7A1830] flex items-center justify-center gap-1">
               <Tag className="w-3.5 h-3.5" />
               <span>{discount > 0 ? `${discount}% OFF` : '0% (No discount)'}</span>
             </span>
@@ -446,7 +463,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
 
       {/* Description */}
       <div>
-        <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+        <label className="block text-xs font-semibold text-[#5B4632] mb-1">
           Product Description
         </label>
         <textarea
@@ -454,17 +471,17 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
           placeholder="Details about craftsmanship, stones (Kundan, pearls), polish type, closure style, occasion, etc."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full px-3.5 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
         />
       </div>
 
       {/* Multiple Images Upload & Gallery (NO limit of 3!) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <label className="block text-xs font-semibold text-[#4A3F44]">
+          <label className="block text-xs font-semibold text-[#5B4632]">
             Product Photos ({images.length} added - no limit) <span className="text-red-500">*</span>
           </label>
-          <span className="text-[11px] text-[#8B4F58]">
+          <span className="text-xs text-[#7A1830]">
             Supports camera capture & mobile photo library
           </span>
         </div>
@@ -473,13 +490,13 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           
           {/* File input (Camera or Gallery) */}
-          <label className="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-[#B76E79]/50 hover:border-[#B76E79] bg-[#FFF8F9] hover:bg-[#FFF0F3] text-[#8B4F58] text-xs font-semibold cursor-pointer transition-colors">
+          <label className="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-[#C8792C]/50 hover:border-[#C8792C] bg-[#FAF4EA] hover:bg-[#FAF4EA] text-[#7A1830] text-xs font-semibold cursor-pointer transition-colors">
             <Upload className="w-4 h-4" />
             <span>{isUploadingImage ? 'Uploading Photos...' : 'Upload Photos from Device'}</span>
             <input
               type="file"
               multiple
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               onChange={handleFileUpload}
               disabled={isUploadingImage}
               className="hidden"
@@ -493,12 +510,12 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
               placeholder="Or paste image URL..."
               value={imageUrlInput}
               onChange={(e) => setImageUrlInput(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-xl border border-[#F0C9D3] text-xs focus:outline-hidden focus:ring-1 focus:ring-[#B76E79]"
+              className="flex-1 px-3 py-2 rounded-xl border border-[#F4D9A0] text-xs focus:outline-hidden focus:ring-1 focus:ring-[#C8792C]"
             />
             <button
               type="button"
               onClick={handleAddImageUrl}
-              className="px-3 py-2 bg-[#8B4F58] text-white rounded-xl text-xs font-semibold hover:bg-[#9E5863]"
+              className="px-3 py-2 bg-[#7A1830] text-white rounded-xl text-xs font-semibold hover:bg-[#611225]"
             >
               Add URL
             </button>
@@ -507,14 +524,14 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
         </div>
 
         {uploadError && (
-          <p className="text-[11px] text-red-600">{uploadError}</p>
+          <p className="text-xs text-red-600">{uploadError}</p>
         )}
 
         {/* Thumbnail Preview Grid */}
         {images.length > 0 ? (
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {images.map((imgUrl, idx) => (
-              <div key={idx} className="relative group aspect-square rounded-xl overflow-hidden border-2 border-[#F0C9D3] bg-white flex items-center justify-center p-1">
+              <div key={idx} className="relative group aspect-square rounded-xl overflow-hidden border-2 border-[#F4D9A0] bg-white flex items-center justify-center p-1">
                 <img
                   src={imgUrl}
                   alt={`Photo ${idx + 1}`}
@@ -526,19 +543,28 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
                 <button
                   type="button"
                   onClick={() => handleRemoveImage(idx)}
-                  className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center opacity-90 hover:opacity-100 shadow-sm"
-                  title="Remove image"
+                  className="absolute top-1 right-1 w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center opacity-90 hover:opacity-100 shadow-sm"
+                  aria-label={`Remove photo ${idx + 1}`}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
-                <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded-sm">
-                  #{idx + 1}
-                </span>
+                {idx === 0 ? (
+                  <span className="absolute bottom-1 left-1 bg-[#7A1830] text-white text-xs px-2 py-1 rounded-lg">Main</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleMakeMain(idx)}
+                    className="absolute bottom-1 left-1 bg-white/95 text-[#7A1830] border border-[#F4D9A0] text-xs px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer"
+                  >
+                    <Star className="w-3 h-3" />
+                    Make main
+                  </button>
+                )}
               </div>
             ))}
           </div>
         ) : (
-          <div className="p-6 border border-[#F5D8E0] rounded-xl text-center bg-[#FFFDFC]">
+          <div className="p-6 border border-[#F4D9A0] rounded-xl text-center bg-[#FFFDF9]">
             <ImageIcon className="w-8 h-8 text-gray-300 mx-auto mb-1" />
             <p className="text-xs text-gray-500">No photos added yet. Add at least one photo above.</p>
           </div>
@@ -552,15 +578,19 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
           id="in_stock_checkbox"
           checked={inStock}
           onChange={(e) => setInStock(e.target.checked)}
-          className="w-4 h-4 text-[#8B4F58] rounded-sm focus:ring-[#B76E79]"
+          className="w-4 h-4 text-[#7A1830] rounded-sm focus:ring-[#C8792C]"
         />
-        <label htmlFor="in_stock_checkbox" className="text-xs font-semibold text-[#4A3F44] cursor-pointer">
+        <label htmlFor="in_stock_checkbox" className="text-xs font-semibold text-[#5B4632] cursor-pointer">
           In Stock (Ready for immediate showroom pickup or WhatsApp dispatch)
         </label>
       </div>
 
+      {formError && (
+        <p className="p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{formError}</p>
+      )}
+
       {/* Form Action Buttons */}
-      <div className="pt-4 border-t border-[#F5D8E0] flex items-center justify-end gap-3">
+      <div className="pt-4 border-t border-[#F4D9A0] flex items-center justify-end gap-3">
         <button
           type="button"
           onClick={onCancel}
@@ -573,7 +603,7 @@ export const AdminProductForm: React.FC<AdminProductFormProps> = ({
         <button
           type="submit"
           disabled={isSaving || isUploadingImage}
-          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white text-xs sm:text-sm font-semibold shadow-md hover:brightness-105 active:scale-98 transition-all flex items-center gap-1.5"
+          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white text-xs sm:text-sm font-semibold shadow-md hover:brightness-105 active:scale-98 transition-all flex items-center gap-1.5"
         >
           {isSaving ? (
             <span>Saving Product...</span>

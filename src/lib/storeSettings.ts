@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from './supabase';
+import { supabase, isSupabaseConfigured, checkSaved } from './supabase';
 import type { StoreSettings, OrderMode } from '../types';
 
 export type { StoreSettings, OrderMode } from '../types';
@@ -106,30 +106,22 @@ export const updateStoreSettings = async (
     updated_at: new Date().toISOString(),
   };
 
-  // Always update local cache first
+  if (isSupabaseConfigured() && supabase) {
+    const { error } = checkSaved(
+      await supabase
+        .from('store_settings')
+        .upsert({
+          id: 'default',
+          order_mode: updated.order_mode,
+          razorpay_enabled: updated.razorpay_enabled,
+          cod_enabled: updated.cod_enabled,
+          updated_at: updated.updated_at,
+        })
+        .select('id')
+    );
+    if (error) return { success: false, settings: current, error };
+  }
+
   saveCachedStoreSettings(updated);
-
-  if (!isSupabaseConfigured() || !supabase) {
-    return { success: true, settings: updated, error: null };
-  }
-
-  try {
-    const { error } = await supabase.from('store_settings').upsert({
-      id: 'default',
-      order_mode: updated.order_mode,
-      razorpay_enabled: updated.razorpay_enabled,
-      cod_enabled: updated.cod_enabled,
-      updated_at: updated.updated_at,
-    });
-
-    if (error) {
-      console.warn('Could not persist settings to Supabase (using local cache):', error.message);
-      return { success: true, settings: updated, error: error.message };
-    }
-
-    return { success: true, settings: updated, error: null };
-  } catch (err: any) {
-    console.warn('Settings persistence error:', err.message);
-    return { success: true, settings: updated, error: err.message };
-  }
+  return { success: true, settings: updated, error: null };
 };

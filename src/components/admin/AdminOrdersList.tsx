@@ -161,35 +161,35 @@ export const AdminOrdersList: React.FC = () => {
     switch (env) {
       case 'test':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-950 border border-amber-400 shadow-2xs">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-100 text-amber-950 border border-amber-400 shadow-2xs">
             <FlaskConical className="w-3 h-3 text-amber-700 shrink-0" />
             <span>TEST ORDER</span>
           </span>
         );
       case 'live':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-2xs">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-2xs">
             <ShieldCheck className="w-3 h-3 text-emerald-700 shrink-0" />
             <span>LIVE ORDER</span>
           </span>
         );
       case 'cod':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs">
             <Banknote className="w-3 h-3 text-sky-700 shrink-0" />
             <span>COD ORDER</span>
           </span>
         );
       case 'whatsapp':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-900 border border-teal-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-teal-100 text-teal-900 border border-teal-300 shadow-2xs">
             <MessageCircle className="w-3 h-3 text-teal-700 shrink-0" />
             <span>WHATSAPP ORDER</span>
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-700 border border-gray-300 shadow-2xs">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-gray-100 text-gray-700 border border-gray-300 shadow-2xs">
             <HelpCircle className="w-3 h-3 text-gray-500 shrink-0" />
             <span>ENVIRONMENT UNKNOWN</span>
           </span>
@@ -202,23 +202,23 @@ export const AdminOrdersList: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-[#8B4F58] mb-1">
+          <div className="flex items-center gap-2 text-[#7A1830] mb-1">
             <Package className="w-5 h-5" />
             <span className="text-xs font-bold uppercase tracking-wider">
               Order Fulfillment & Payment Security
             </span>
           </div>
-          <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1F1A1C]">
+          <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#302218]">
             Customer Orders Management
           </h2>
         </div>
 
         <button
           onClick={loadOrders}
-          className="self-start sm:self-auto px-4 py-2 rounded-xl border border-[#F0C9D3] bg-white hover:bg-[#FFF8F9] text-xs font-semibold text-[#8B4F58] flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="self-start sm:self-auto px-4 py-2 rounded-xl border border-[#F4D9A0] bg-white hover:bg-[#FAF4EA] text-xs font-semibold text-[#7A1830] flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>Refresh from Database</span>
+          <span>Refresh</span>
         </button>
       </div>
 
@@ -241,7 +241,7 @@ export const AdminOrdersList: React.FC = () => {
           </div>
           <button
             onClick={() => setNotification(null)}
-            className="text-gray-400 hover:text-gray-700 cursor-pointer"
+            className="text-gray-500 hover:text-gray-700 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -255,31 +255,31 @@ export const AdminOrdersList: React.FC = () => {
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>Supabase Database Notice</span>
           </div>
-          <p className="leading-relaxed text-[11px] text-amber-800">{error}</p>
+          <p className="leading-relaxed text-xs text-amber-800">{error}</p>
         </div>
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-[#FFF8F9] p-4 rounded-2xl border border-[#F5D8E0] flex flex-col md:flex-row gap-3 items-center justify-between">
+      <div className="bg-[#FAF4EA] p-4 rounded-2xl border border-[#F4D9A0] flex flex-col md:flex-row gap-3 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by Order #, Customer, Phone, City..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58]"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#7A1830]"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Environment Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[#5A4E53]">Environment:</span>
+          <div className="flex items-center gap-1.5 max-w-full min-w-0">
+            <span className="text-xs font-semibold text-[#5B4632]">Environment:</span>
             <select
               value={envFilter}
               onChange={(e) => setEnvFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-[#F0C9D3] bg-white text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] cursor-pointer"
+              className="px-2.5 py-1.5 rounded-xl border border-[#F4D9A0] bg-white text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] cursor-pointer"
             >
               <option value="all">All Environments</option>
               <option value="test">Test Orders</option>
@@ -291,12 +291,12 @@ export const AdminOrdersList: React.FC = () => {
           </div>
 
           {/* Fulfillment Status Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[#5A4E53]">Status:</span>
+          <div className="flex items-center gap-1.5 max-w-full min-w-0">
+            <span className="text-xs font-semibold text-[#5B4632]">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-[#F0C9D3] bg-white text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#8B4F58] cursor-pointer"
+              className="px-2.5 py-1.5 rounded-xl border border-[#F4D9A0] bg-white text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#7A1830] cursor-pointer"
             >
               <option value="all">All Statuses ({orders.length})</option>
               <option value="pending">Pending</option>
@@ -313,13 +313,13 @@ export const AdminOrdersList: React.FC = () => {
       {/* Orders Table */}
       {isLoading ? (
         <div className="p-12 text-center text-xs text-gray-500">
-          <div className="w-8 h-8 border-3 border-[#8B4F58] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+          <div className="w-8 h-8 border-3 border-[#7A1830] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
           <span>Loading customer orders from database...</span>
         </div>
       ) : filteredOrders.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-[#F5D8E0] space-y-2">
+        <div className="p-12 text-center bg-white rounded-3xl border border-[#F4D9A0] space-y-2">
           <Package className="w-10 h-10 text-gray-300 mx-auto" />
-          <h4 className="font-heading font-bold text-base text-[#1F1A1C]">
+          <h4 className="font-heading font-bold text-base text-[#302218]">
             No Orders Found
           </h4>
           <p className="text-xs text-gray-500 max-w-sm mx-auto">
@@ -329,10 +329,10 @@ export const AdminOrdersList: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl border border-[#F5D8E0] overflow-hidden shadow-2xs">
+        <div className="bg-white rounded-3xl border border-[#F4D9A0] overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#FFF8F9] border-b border-[#F5D8E0] text-[11px] font-bold text-[#8B4F58] uppercase tracking-wider">
+              <thead className="bg-[#FAF4EA] border-b border-[#F4D9A0] text-xs font-bold text-[#7A1830] uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Order Ref & Env</th>
                   <th className="py-3 px-4">Customer</th>
@@ -347,25 +347,25 @@ export const AdminOrdersList: React.FC = () => {
                 {filteredOrders.map((order) => {
                   const env = getOrderPaymentEnvironment(order);
                   return (
-                    <tr key={order.id} className="hover:bg-[#FFFDFD] transition-colors">
+                    <tr key={order.id} className="hover:bg-[#FFFDF9] transition-colors">
                       {/* Order Reference & Environment Badge */}
-                      <td className="py-3 px-4 font-mono font-bold text-[#1F1A1C]">
+                      <td className="py-3 px-4 font-mono font-bold text-[#302218]">
                         <div className="flex items-center gap-2">
                           <span>{order.order_number}</span>
                         </div>
                         <div className="mt-1">
                           {renderEnvironmentBadge(env)}
                         </div>
-                        <span className="text-[10px] text-gray-400 font-sans font-normal block mt-1">
+                        <span className="text-xs text-gray-500 font-sans font-normal block mt-1">
                           {order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Recent'}
                         </span>
                       </td>
 
                       {/* Customer */}
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-[#1F1A1C]">{order.customer_name}</div>
-                        <div className="text-[11px] text-gray-500">+91 {order.customer_phone}</div>
-                        <div className="text-[10px] text-gray-400">{order.city}, {order.state}</div>
+                        <div className="font-semibold text-[#302218]">{order.customer_name}</div>
+                        <div className="text-xs text-gray-500">+91 {order.customer_phone}</div>
+                        <div className="text-xs text-gray-500">{order.city}, {order.state}</div>
                       </td>
 
                       {/* Items */}
@@ -373,24 +373,24 @@ export const AdminOrdersList: React.FC = () => {
                         <div className="font-medium text-gray-700">
                           {order.items.length} {order.items.length === 1 ? 'piece' : 'pieces'}
                         </div>
-                        <div className="text-[10px] text-gray-400 truncate max-w-xs">
+                        <div className="text-xs text-gray-500 truncate max-w-xs">
                           {order.items.map((i) => i.product_name).join(', ')}
                         </div>
                       </td>
 
                       {/* Total */}
-                      <td className="py-3 px-4 font-bold text-[#8B4F58]">
+                      <td className="py-3 px-4 font-bold text-[#7A1830]">
                         {formatINR(order.total)}
                       </td>
 
                       {/* Payment Status */}
                       <td className="py-3 px-4">
                         <div className="space-y-1">
-                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border capitalize ${getPaymentBadgeClass(order.payment_status)}`}>
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold border capitalize ${getPaymentBadgeClass(order.payment_status)}`}>
                             {order.payment_method.toUpperCase()} • {order.payment_status.replace('_', ' ')}
                           </span>
                           {order.razorpay_payment_id && (
-                            <div className="text-[9px] font-mono text-gray-400 truncate max-w-[130px]" title={order.razorpay_payment_id}>
+                            <div className="text-xs font-mono text-gray-500 truncate max-w-[130px]" title={order.razorpay_payment_id}>
                               {order.razorpay_payment_id}
                             </div>
                           )}
@@ -404,7 +404,7 @@ export const AdminOrdersList: React.FC = () => {
                             value={order.order_status}
                             disabled={updatingId === order.id}
                             onChange={(e) => handleStatusChange(order, e.target.value as OrderStatus)}
-                            className={`pl-2.5 pr-6 py-1 rounded-full text-[11px] font-bold border appearance-none cursor-pointer focus:outline-hidden disabled:opacity-50 ${getStatusBadgeClass(order.order_status)}`}
+                            className={`pl-2.5 pr-6 py-1 rounded-full text-xs font-bold border appearance-none cursor-pointer focus:outline-hidden disabled:opacity-50 ${getStatusBadgeClass(order.order_status)}`}
                           >
                             <option value="pending">Pending</option>
                             <option value="confirmed">Confirmed</option>
@@ -421,7 +421,7 @@ export const AdminOrdersList: React.FC = () => {
                       <td className="py-3 px-4 text-right space-x-1">
                         <button
                           onClick={() => setSelectedOrder(order)}
-                          className="p-1.5 rounded-lg border border-gray-200 hover:bg-[#FFF0F3] text-gray-600 hover:text-[#8B4F58] transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg border border-gray-200 hover:bg-[#FAF4EA] text-gray-600 hover:text-[#7A1830] transition-colors cursor-pointer"
                           title="View Full Order Details"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -451,14 +451,14 @@ export const AdminOrdersList: React.FC = () => {
       {/* Detailed Order Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-[#F5D8E0] space-y-4 text-left animate-scale-in">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-[#F4D9A0] space-y-4 text-left animate-scale-in">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div>
-                <span className="text-[10px] font-mono font-bold text-[#8B4F58]">
+                <span className="text-xs font-mono font-bold text-[#7A1830]">
                   ORDER DETAILS
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <h3 className="font-heading font-bold text-lg text-[#1F1A1C]">
+                  <h3 className="font-heading font-bold text-lg text-[#302218]">
                     {selectedOrder.order_number}
                   </h3>
                   {renderEnvironmentBadge(getOrderPaymentEnvironment(selectedOrder))}
@@ -466,7 +466,7 @@ export const AdminOrdersList: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="text-gray-400 hover:text-gray-700 text-xs font-semibold px-2 py-1 rounded-lg border cursor-pointer"
+                className="text-gray-500 hover:text-gray-700 text-xs font-semibold px-2 py-1 rounded-lg border cursor-pointer"
               >
                 Close
               </button>
@@ -479,7 +479,7 @@ export const AdminOrdersList: React.FC = () => {
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>TEST MODE — This is a test transaction. No real payment was collected.</span>
                 </div>
-                <p className="text-[11px] text-amber-800 leading-relaxed font-medium">
+                <p className="text-xs text-amber-800 leading-relaxed font-medium">
                   This order was created using Razorpay Sandbox/Test API keys. Do not dispatch physical inventory or deliver items based on this transaction.
                 </p>
               </div>
@@ -502,38 +502,38 @@ export const AdminOrdersList: React.FC = () => {
             )}
 
             {/* Customer & Address Details */}
-            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#FFF8F9] text-xs">
+            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#FAF4EA] text-xs">
               <div>
-                <span className="text-gray-400 block text-[10px]">Customer Name</span>
-                <span className="font-bold text-[#1F1A1C]">{selectedOrder.customer_name}</span>
+                <span className="text-gray-500 block text-xs">Customer Name</span>
+                <span className="font-bold text-[#302218]">{selectedOrder.customer_name}</span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px]">Mobile Contact</span>
-                <span className="font-bold text-[#1F1A1C]">+91 {selectedOrder.customer_phone}</span>
+                <span className="text-gray-500 block text-xs">Mobile Contact</span>
+                <span className="font-bold text-[#302218]">+91 {selectedOrder.customer_phone}</span>
               </div>
               <div className="col-span-2">
-                <span className="text-gray-400 block text-[10px]">Delivery Address</span>
+                <span className="text-gray-500 block text-xs">Delivery Address</span>
                 <span className="text-gray-800">
                   {selectedOrder.shipping_address}, {selectedOrder.city}, {selectedOrder.state} - {selectedOrder.pincode}
                 </span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px]">Payment Method</span>
+                <span className="text-gray-500 block text-xs">Payment Method</span>
                 <span className="capitalize font-semibold text-gray-800">{selectedOrder.payment_method}</span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px]">Payment Status</span>
-                <span className="capitalize font-semibold text-emerald-700">{selectedOrder.payment_status}</span>
+                <span className="text-gray-500 block text-xs">Payment Status</span>
+                <span className="capitalize font-semibold text-[#302218]">{selectedOrder.payment_status.replace('_', ' ')}</span>
               </div>
               {selectedOrder.razorpay_payment_id && (
                 <div className="col-span-2">
-                  <span className="text-gray-400 block text-[10px]">Razorpay Payment ID</span>
-                  <span className="font-mono text-[11px] text-gray-800">{selectedOrder.razorpay_payment_id}</span>
+                  <span className="text-gray-500 block text-xs">Razorpay Payment ID</span>
+                  <span className="font-mono text-xs text-gray-800">{selectedOrder.razorpay_payment_id}</span>
                 </div>
               )}
               {selectedOrder.notes && (
-                <div className="col-span-2 pt-1 border-t border-[#F0C9D3]">
-                  <span className="text-[#8B4F58] font-bold block text-[10px]">Customer Order Note:</span>
+                <div className="col-span-2 pt-1 border-t border-[#F4D9A0]">
+                  <span className="text-[#7A1830] font-bold block text-xs">Customer Order Note:</span>
                   <span className="text-gray-700 italic">{selectedOrder.notes}</span>
                 </div>
               )}
@@ -541,28 +541,28 @@ export const AdminOrdersList: React.FC = () => {
 
             {/* Items */}
             <div className="space-y-2">
-              <span className="text-xs font-bold text-[#8B4F58] uppercase tracking-wider block">
+              <span className="text-xs font-bold text-[#7A1830] uppercase tracking-wider block">
                 Ordered Items ({selectedOrder.items.length})
               </span>
               <div className="max-h-48 overflow-y-auto space-y-2 divide-y divide-gray-100">
                 {selectedOrder.items.map((item, idx) => (
                   <div key={idx} className="pt-2 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-semibold text-[#1F1A1C]">{item.product_name}</div>
-                      <div className="text-[10px] text-gray-500 font-mono">
+                      <div className="font-semibold text-[#302218]">{item.product_name}</div>
+                      <div className="text-xs text-gray-500 font-mono">
                         Code: {item.product_code} • Qty: {item.quantity} × {formatINR(item.unit_price)}
                       </div>
                     </div>
-                    <span className="font-bold text-[#1F1A1C]">{formatINR(item.subtotal)}</span>
+                    <span className="font-bold text-[#302218]">{formatINR(item.subtotal)}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Total */}
-            <div className="border-t border-gray-200 pt-3 flex justify-between font-bold text-sm text-[#1F1A1C]">
+            <div className="border-t border-gray-200 pt-3 flex justify-between font-bold text-sm text-[#302218]">
               <span>Order Total Amount:</span>
-              <span className="text-[#8B4F58]">{formatINR(selectedOrder.total)}</span>
+              <span className="text-[#7A1830]">{formatINR(selectedOrder.total)}</span>
             </div>
           </div>
         </div>

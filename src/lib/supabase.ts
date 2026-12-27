@@ -21,6 +21,45 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured()
   ? createClient(supabaseUrl!, supabaseAnonKey!)
   : null;
 
+export const LOGIN_ENDED_MESSAGE = 'Not saved. Your login has ended. Please sign in again.';
+
+interface DatabaseError {
+  code?: string;
+  message: string;
+}
+
+/** Turn a database error into words the shop owner can act on. */
+export const describeSaveError = (error: DatabaseError, duplicateMessage = 'This is already used.'): string => {
+  if (error.code === '23505') return duplicateMessage;
+  if (error.code === '42501' || error.code === 'PGRST301' || /row-level security|jwt/i.test(error.message)) {
+    return LOGIN_ENDED_MESSAGE;
+  }
+  if (/failed to fetch|network/i.test(error.message)) return 'Not saved. Please check your internet and try again.';
+  return `Not saved. ${error.message}`;
+};
+
+/**
+ * Result of an admin change. The database does not raise an error when its rules hide a row,
+ * it just changes nothing, so a change counts as saved only when a row comes back.
+ */
+export const checkSaved = (
+  result: { data: unknown[] | null; error: DatabaseError | null },
+  duplicateMessage?: string
+): { error: string | null } => {
+  if (result.error) return { error: describeSaveError(result.error, duplicateMessage) };
+  if (!result.data?.length) return { error: LOGIN_ENDED_MESSAGE };
+  return { error: null };
+};
+
+/** Calls back when the login ends, also when it ends in another tab. */
+export const onAdminSignedOut = (callback: () => void): (() => void) => {
+  if (!supabase) return () => {};
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') callback();
+  });
+  return () => data.subscription.unsubscribe();
+};
+
 /**
  * Verify whether an authenticated user is recorded in public.admin_users
  */
@@ -47,6 +86,8 @@ export const isUserAuthorizedAdmin = async (
   }
 };
 
+const LOGIN_FAILED_MESSAGE = 'The email or password is not correct.';
+
 /**
  * Sign in admin user using Supabase Auth and verify admin privileges
  */
@@ -65,18 +106,13 @@ export const signInAdmin = async (
     });
 
     if (error) {
-      if (
-        error.message.includes('fetch') ||
-        error.message.includes('network') ||
-        error.message.includes('Failed to fetch')
-      ) {
-        return {
-          user: null,
-          error:
-            'Connection error: Unable to reach Supabase. Please verify your internet connection and that VITE_SUPABASE_URL in .env matches your Supabase Project URL.',
-        };
+      if (/fetch|network/i.test(error.message)) {
+        return { user: null, error: 'Could not connect. Please check your internet and try again.' };
       }
-      return { user: null, error: error.message };
+      if (error.status === 429) {
+        return { user: null, error: 'Too many tries. Please wait a few minutes and try again.' };
+      }
+      return { user: null, error: LOGIN_FAILED_MESSAGE };
     }
 
     if (!data.user) {
@@ -88,15 +124,10 @@ export const signInAdmin = async (
     if (!isAuthorized) {
       await supabase.auth.signOut();
       if (authzError) {
-        return {
-          user: null,
-          error: `Authorization check error: ${authzError}. Ensure public.admin_users exists in your database.`,
-        };
+        return { user: null, error: 'Could not check your account. Please try again.' };
       }
-      return {
-        user: null,
-        error: `Access denied: Account (${email}) is not authorized in public.admin_users. Please run the helper SQL in Supabase SQL Editor to grant admin access to this user.`,
-      };
+      // Same words as a wrong password, so a stranger learns nothing about the account
+      return { user: null, error: LOGIN_FAILED_MESSAGE };
     }
 
     return { user: data.user, error: null };
@@ -173,6 +204,8 @@ export const fetchSupabaseProducts = async (): Promise<{ products: Product[]; er
   return { products: mapped, error: null };
 };
 
+const DUPLICATE_CODE_MESSAGE = 'Not saved. Another product already has this code.';
+
 /**
  * Insert new product into Supabase
  */
@@ -200,7 +233,7 @@ export const insertSupabaseProduct = async (product: Omit<Product, 'id'>): Promi
     .single();
 
   if (error) {
-    return { product: null, error: error.message };
+    return { product: null, error: describeSaveError(error, DUPLICATE_CODE_MESSAGE) };
   }
 
   return { product: data as Product, error: null };
@@ -214,7 +247,7 @@ export const updateSupabaseProduct = async (id: string, updates: Partial<Product
     return { error: 'Supabase not configured' };
   }
 
-  const { error } = await supabase
+  const result = await supabase
     .from('products')
     .update({
       code: updates.code,
@@ -228,9 +261,10 @@ export const updateSupabaseProduct = async (id: string, updates: Partial<Product
       in_stock: updates.in_stock,
       updated_at: new Date().toISOString(),
     })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
 
-  return { error: error ? error.message : null };
+  return checkSaved(result, DUPLICATE_CODE_MESSAGE);
 };
 
 /**
@@ -241,12 +275,7 @@ export const deleteSupabaseProduct = async (id: string): Promise<{ error: string
     return { error: 'Supabase not configured' };
   }
 
-  const { error } = await supabase
-    .from('products')
-    .delete()
-    .eq('id', id);
-
-  return { error: error ? error.message : null };
+  return checkSaved(await supabase.from('products').delete().eq('id', id).select('id'));
 };
 
 /**
@@ -259,7 +288,10 @@ export const uploadProductImage = async (file: File): Promise<{ url: string | nu
 
   try {
     if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type)) {
-      return { url: null, error: 'Please choose a JPG, PNG or WebP photo' };
+      return { url: null, error: 'please choose a JPG, PNG or WebP photo' };
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      return { url: null, error: 'this photo is over 25 MB' };
     }
     const photo = await compressImage(file);
     const ext = photo.type.split('/')[1].replace('jpeg', 'jpg');
@@ -276,7 +308,7 @@ export const uploadProductImage = async (file: File): Promise<{ url: string | nu
       });
 
     if (uploadError) {
-      return { url: null, error: uploadError.message };
+      return { url: null, error: describeSaveError(uploadError) };
     }
 
     const { data: publicData } = supabase.storage
@@ -439,11 +471,6 @@ export const fetchAllReviewsForAdmin = async (): Promise<{ reviews: CustomerRevi
     .order('created_at', { ascending: false });
 
   if (error) {
-    // Return local backup reviews if Supabase table query errors
-    const local = getLocalSubmittedReviews();
-    if (local.length > 0) {
-      return { reviews: local, error: null };
-    }
     return { reviews: [], error: error.message };
   }
 
@@ -460,13 +487,7 @@ export const fetchAllReviewsForAdmin = async (): Promise<{ reviews: CustomerRevi
     product_name: row.product_name,
   }));
 
-  // Merge any local submitted reviews that might not yet be in DB response
-  const dbIds = new Set(dbReviews.map((r) => r.id));
-  const localMissing = getLocalSubmittedReviews().filter(
-    (l) => !dbIds.has(l.id) && !dbReviews.some((d) => d.customer_name === l.customer_name && d.message === l.message)
-  );
-
-  return { reviews: [...dbReviews, ...localMissing], error: null };
+  return { reviews: dbReviews, error: null };
 };
 
 /**
@@ -480,12 +501,7 @@ export const updateReviewStatus = async (
     return { error: 'Supabase not configured' };
   }
 
-  const { error } = await supabase
-    .from('reviews')
-    .update({ status })
-    .eq('id', id);
-
-  return { error: error ? error.message : null };
+  return checkSaved(await supabase.from('reviews').update({ status }).eq('id', id).select('id'));
 };
 
 /**
@@ -496,11 +512,6 @@ export const deleteReview = async (id: string): Promise<{ error: string | null }
     return { error: 'Supabase not configured' };
   }
 
-  const { error } = await supabase
-    .from('reviews')
-    .delete()
-    .eq('id', id);
-
-  return { error: error ? error.message : null };
+  return checkSaved(await supabase.from('reviews').delete().eq('id', id).select('id'));
 };
 

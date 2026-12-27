@@ -114,19 +114,6 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
             </a>
           </div>
 
-          {/* Unobtrusive test button if testing with empty database */}
-          {!showSampleProducts && (
-            <div className="pt-3">
-              <button
-                type="button"
-                onClick={onToggleSampleProducts}
-                className="text-[11px] text-[#7A1830]/80 hover:text-[#7A1830] hover:underline cursor-pointer"
-              >
-                Testing website layout? Click to preview sample items
-              </button>
-            </div>
-          )}
-
           <div className="mt-6 pt-4 border-t border-[#F4D9A0]/50 text-[10px] sm:text-[11px] text-[#5B4632]/80">
             Store Location: {BUSINESS_DETAILS.address.landmark}, {BUSINESS_DETAILS.address.area} (PIN {BUSINESS_DETAILS.address.pincode})
           </div>

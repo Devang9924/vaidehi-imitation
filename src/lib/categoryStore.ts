@@ -1,5 +1,5 @@
 import type { JewelleryCategory, CategoryGender } from '../types';
-import { supabase, isSupabaseConfigured } from './supabase';
+import { supabase, isSupabaseConfigured, checkSaved, describeSaveError } from './supabase';
 
 const LOCAL_STORAGE_CATEGORIES_KEY = 'vaidehi_custom_categories_v1';
 
@@ -127,29 +127,18 @@ export const addCategoryToStore = async (
     updated_at: new Date().toISOString(),
   };
 
-  // Try Supabase insert
   if (isSupabaseConfigured() && supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('categories')
-        .insert([
-          {
-            name: cleanName,
-            gender: categoryData.gender,
-            is_active: categoryData.is_active ?? true,
-          },
-        ])
-        .select()
-        .single();
-
-      if (!error && data) {
-        newCat.id = data.id;
-        newCat.created_at = data.created_at;
-        newCat.updated_at = data.updated_at;
-      }
-    } catch {
-      // Continue with local save
+    const { data, error } = await supabase
+      .from('categories')
+      .insert([{ name: cleanName, gender: categoryData.gender, is_active: categoryData.is_active ?? true }])
+      .select()
+      .single();
+    if (error) {
+      return { category: null, error: describeSaveError(error, `Category "${cleanName}" already exists`) };
     }
+    newCat.id = data.id;
+    newCat.created_at = data.created_at;
+    newCat.updated_at = data.updated_at;
   }
 
   const updatedList = [...current, newCat].sort((a, b) => a.name.localeCompare(b.name));
@@ -181,9 +170,11 @@ export const updateCategoryInStore = async (
     updates.name = cleanName;
   }
 
-  // Try Supabase update
+  const oldName = current[index].name;
+  let warning: string | null = null;
+
   if (isSupabaseConfigured() && supabase) {
-    try {
+    const saved = checkSaved(
       await supabase
         .from('categories')
         .update({
@@ -192,9 +183,18 @@ export const updateCategoryInStore = async (
           ...(updates.is_active !== undefined ? { is_active: updates.is_active } : {}),
           updated_at: new Date().toISOString(),
         })
-        .eq('id', id);
-    } catch {
-      // Continue with local save
+        .eq('id', id)
+        .select('id'),
+      `Another category named "${updates.name}" already exists`
+    );
+    if (saved.error) return saved;
+
+    // Products store the category by name, so a rename has to move them too
+    if (updates.name && updates.name !== oldName) {
+      const { error } = await supabase.from('products').update({ category: updates.name }).eq('category', oldName);
+      if (error) {
+        warning = `The category was renamed, but its products still use "${oldName}". Please rename it back or edit those products.`;
+      }
     }
   }
 
@@ -205,7 +205,7 @@ export const updateCategoryInStore = async (
   };
 
   saveLocalCategories([...current]);
-  return { error: null };
+  return { error: warning };
 };
 
 /**
@@ -220,13 +220,9 @@ export const deleteCategoryFromStore = async (
     return { error: 'Category not found' };
   }
 
-  // Try Supabase delete
   if (isSupabaseConfigured() && supabase) {
-    try {
-      await supabase.from('categories').delete().eq('id', id);
-    } catch {
-      // Continue with local delete
-    }
+    const saved = checkSaved(await supabase.from('categories').delete().eq('id', id).select('id'));
+    if (saved.error) return saved;
   }
 
   const filtered = current.filter((c) => c.id !== id);

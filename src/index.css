@@ -791,3 +791,21 @@
     transition: none !important;
   }
 }
+
+/* Admin panel: 16px fields stop iPhones zooming in on every tap */
+@media (max-width: 639px) {
+  .admin-panel :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    font-size: 16px;
+  }
+
+  .admin-panel select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+
+  /* Table rows become cards, so no button is hidden off the side of the screen */
+  .admin-panel :is(table, tbody) { display: block; }
+  .admin-panel thead { display: none; }
+  .admin-panel tr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px; }
+  .admin-panel td { padding: 0; }
+  .admin-panel td:first-child { flex: 1 0 100%; font-size: 15px; }
+  .admin-panel td:last-child { margin-left: auto; }
+  .admin-panel td :is(button, a) { min-width: 40px; min-height: 40px; padding: 10px 12px; }
+}

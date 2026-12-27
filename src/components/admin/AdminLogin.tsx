@@ -51,13 +51,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
     <div className="p-6 sm:p-8 text-left max-w-md mx-auto space-y-6">
       {/* Icon & Title */}
       <div className="text-center space-y-2">
-        <div className="w-14 h-14 rounded-2xl bg-[#FFF0F3] border border-[#F5B8C7] text-[#8B4F58] flex items-center justify-center mx-auto shadow-xs">
+        <div className="w-14 h-14 rounded-2xl bg-[#FAF4EA] border border-[#F4D9A0] text-[#7A1830] flex items-center justify-center mx-auto shadow-xs">
           <ShieldCheck className="w-7 h-7" />
         </div>
-        <h3 className="font-heading text-2xl font-bold text-[#1F1A1C]">
-          Owner Management Portal
+        <h3 className="font-heading text-2xl font-bold text-[#302218]">
+          Shop admin
         </h3>
-        <p className="text-xs text-[#6E6267]">
+        <p className="text-xs text-[#5B4632]">
           Secure administrative access for <strong>Akshaysinh Kher</strong>
         </p>
       </div>
@@ -66,7 +66,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
       {isSupabase ? (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Connected to Supabase Database & Auth</span>
+          <span>Connected to your shop</span>
         </div>
       ) : (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-2">
@@ -82,7 +82,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
 
       {/* Error Alert */}
       {error && (
-        <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
+        <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
           <span className="leading-relaxed">{error}</span>
         </div>
@@ -91,35 +91,39 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
       {/* Login Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label htmlFor="admin-email" className="block text-xs font-semibold text-[#5B4632] mb-1">
             Admin Email
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
             <input
+              id="admin-email"
               type="email"
+              autoComplete="username"
               required
-              placeholder="owner@vaidehi-imitation.com"
+              placeholder="Your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+          <label htmlFor="admin-password" className="block text-xs font-semibold text-[#5B4632] mb-1">
             Admin Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
             <input
+              id="admin-password"
               type="password"
+              autoComplete="current-password"
               required
               placeholder="••••••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#F0C9D3] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#B76E79]"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#F4D9A0] text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C8792C]"
             />
           </div>
         </div>
@@ -127,7 +131,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white font-semibold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          className="w-full py-3 rounded-xl bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white font-semibold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           <KeyRound className="w-4 h-4" />
           <span>{isLoading ? 'Verifying Credentials...' : 'Sign In as Administrator'}</span>
@@ -139,10 +143,10 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
         <button
           type="button"
           onClick={onViewSetupGuide}
-          className="text-xs text-[#8B4F58] hover:underline font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          className="text-xs text-[#7A1830] hover:underline font-medium inline-flex items-center gap-1.5 cursor-pointer"
         >
           <HelpCircle className="w-3.5 h-3.5" />
-          <span>Need help setting up Supabase credentials? View Guide</span>
+          <span>Setup guide</span>
         </button>
       </div>
     </div>

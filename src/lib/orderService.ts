@@ -1,5 +1,5 @@
-import { supabase, isSupabaseConfigured } from './supabase';
-import type { Order, OrderItem, OrderStatus, PaymentStatus, PaymentEnvironment } from '../types';
+import { supabase, isSupabaseConfigured, checkSaved } from './supabase';
+import type { Order, OrderItem, OrderStatus, PaymentEnvironment } from '../types';
 
 const LOCAL_ORDERS_KEY = 'vaidehi_local_orders_v1';
 
@@ -18,7 +18,8 @@ export const saveLocalOrder = (order: Order): void => {
   try {
     const current = getLocalOrders();
     const updated = [order, ...current.filter((o) => o.id !== order.id && o.order_number !== order.order_number)];
-    localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(updated));
+    // Kept only so the customer can see their confirmation page again
+    localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(updated.slice(0, 5)));
   } catch {
     // Ignore storage quota
   }
@@ -79,15 +80,10 @@ export const placeCodOrder = async (
   }
 };
 
-/**
- * Fetch all customer orders for Admin dashboard review.
- * Returns Supabase orders when available, and includes local offline backups.
- */
+/** All customer orders saved in the shop's database, newest first. */
 export const fetchAllOrdersForAdmin = async (): Promise<{ orders: Order[]; error: string | null }> => {
-  const localOrders = getLocalOrders();
-
   if (!isSupabaseConfigured() || !supabase) {
-    return { orders: localOrders, error: null };
+    return { orders: getLocalOrders(), error: null };
   }
 
   try {
@@ -97,12 +93,7 @@ export const fetchAllOrdersForAdmin = async (): Promise<{ orders: Order[]; error
       .order('created_at', { ascending: false });
 
     if (error) {
-      const isMissingTable = error.code === 'PGRST205' || error.message.includes('schema cache');
-      const errNote = isMissingTable
-        ? "Could not find the table 'public.orders' in the schema cache. Please execute the SQL migration in Supabase SQL Editor. Showing local offline orders."
-        : error.message;
-
-      return { orders: localOrders, error: errNote };
+      return { orders: [], error: `Could not load the orders. ${error.message}` };
     }
 
     const dbOrders: Order[] = (data || []).map((row: any) => ({
@@ -129,145 +120,22 @@ export const fetchAllOrdersForAdmin = async (): Promise<{ orders: Order[]; error
       updated_at: row.updated_at,
     }));
 
-    // Merge any missing local orders that haven't been pushed to Supabase yet
-    const dbOrderNumbers = new Set(dbOrders.map((o) => o.order_number));
-    const missingLocal = localOrders.filter((l) => !dbOrderNumbers.has(l.order_number));
-
-    return { orders: [...dbOrders, ...missingLocal], error: null };
+    return { orders: dbOrders, error: null };
   } catch (err: any) {
-    return { orders: localOrders, error: err.message || null };
+    return { orders: [], error: err.message || 'Could not load the orders.' };
   }
 };
 
-/**
- * Update order fulfillment status (Admin).
- * Updates local storage immediately and syncs with Supabase database.
- * Dual-lookup: uses UUID if valid, or order_number to prevent UUID cast failures.
- */
 export const updateOrderStatus = async (
-  orderIdOrNumber: string,
+  orderId: string,
   newStatus: OrderStatus
 ): Promise<{ error: string | null }> => {
-  const local = getLocalOrders();
-  const target = local.find((o) => o.id === orderIdOrNumber || o.order_number === orderIdOrNumber);
-
-  // Update local storage first
-  try {
-    const updated = local.map((o) => {
-      if (o.id === orderIdOrNumber || o.order_number === orderIdOrNumber) {
-        return { ...o, order_status: newStatus, updated_at: new Date().toISOString() };
-      }
-      return o;
-    });
-    localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore
-  }
-
-  if (!isSupabaseConfigured() || !supabase) return { error: null };
-
-  try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderIdOrNumber);
-    const lookupField = isUuid ? 'id' : 'order_number';
-    const lookupValue = isUuid ? orderIdOrNumber : (target?.order_number || orderIdOrNumber);
-
-    const { data, error } = await supabase
+  if (!isSupabaseConfigured() || !supabase) return { error: 'The database is not connected.' };
+  return checkSaved(
+    await supabase
       .from('orders')
       .update({ order_status: newStatus, updated_at: new Date().toISOString() })
-      .eq(lookupField, lookupValue)
-      .select('id, order_number, order_status');
-
-    if (error) {
-      if (error.code === 'PGRST205' || error.message?.includes('schema cache')) {
-        return {
-          error: "Could not find the table 'public.orders' in the schema cache. Please execute the SQL migration in Supabase SQL Editor. (Local order status updated).",
-        };
-      }
-      return { error: error.message };
-    }
-
-    // If 0 rows were updated remotely (order was created while orders table was missing)
-    if (!data || data.length === 0) {
-      if (target) {
-        // Automatically sync the unpersisted local order to Supabase
-        const { error: insertErr } = await supabase.from('orders').insert([{
-          order_number: target.order_number,
-          customer_name: target.customer_name,
-          customer_phone: target.customer_phone,
-          shipping_address: target.shipping_address,
-          city: target.city,
-          state: target.state,
-          pincode: target.pincode,
-          notes: target.notes || '',
-          items: target.items,
-          subtotal: target.subtotal,
-          shipping_fee: target.shipping_fee,
-          total: target.total,
-          payment_method: target.payment_method,
-          payment_status: target.payment_status,
-          payment_env: target.payment_env || 'unknown',
-          order_status: newStatus,
-          razorpay_order_id: target.razorpay_order_id || null,
-          razorpay_payment_id: target.razorpay_payment_id || null,
-        }]);
-
-        if (insertErr && insertErr.code !== 'PGRST205') {
-          console.warn('Could not sync local order to Supabase:', insertErr.message);
-        }
-      }
-    }
-
-    return { error: null };
-  } catch (err: any) {
-    return { error: err.message || 'Failed to update order status in database.' };
-  }
-};
-
-/**
- * Update payment status (Admin)
- */
-export const updatePaymentStatus = async (
-  orderIdOrNumber: string,
-  newPaymentStatus: PaymentStatus
-): Promise<{ error: string | null }> => {
-  const local = getLocalOrders();
-  const target = local.find((o) => o.id === orderIdOrNumber || o.order_number === orderIdOrNumber);
-
-  try {
-    const updated = local.map((o) => {
-      if (o.id === orderIdOrNumber || o.order_number === orderIdOrNumber) {
-        return { ...o, payment_status: newPaymentStatus, updated_at: new Date().toISOString() };
-      }
-      return o;
-    });
-    localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore
-  }
-
-  if (!isSupabaseConfigured() || !supabase) return { error: null };
-
-  try {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderIdOrNumber);
-    const lookupField = isUuid ? 'id' : 'order_number';
-    const lookupValue = isUuid ? orderIdOrNumber : (target?.order_number || orderIdOrNumber);
-
-    const { error } = await supabase
-      .from('orders')
-      .update({ payment_status: newPaymentStatus, updated_at: new Date().toISOString() })
-      .eq(lookupField, lookupValue);
-
-    if (error) {
-      if (error.code === 'PGRST205' || error.message?.includes('schema cache')) {
-        return {
-          error: "Could not find the table 'public.orders' in the schema cache. Please execute the SQL migration in Supabase SQL Editor.",
-        };
-      }
-      return { error: error.message };
-    }
-
-    return { error: null };
-  } catch (err: any) {
-    return { error: err.message };
-  }
+      .eq('id', orderId)
+      .select('id')
+  );
 };

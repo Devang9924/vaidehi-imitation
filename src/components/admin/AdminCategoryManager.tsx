@@ -268,15 +268,15 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
   return (
     <div className="p-4 sm:p-6 space-y-5 text-left">
       {/* 1. Top Section Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F5D8E0]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F4D9A0]">
         <div>
           <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#8B4F58]" />
-            <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#1F1A1C]">
+            <Layers className="w-5 h-5 text-[#7A1830]" />
+            <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#302218]">
               Manage Jewellery Categories
             </h3>
           </div>
-          <p className="text-xs text-[#6E6267] mt-0.5">
+          <p className="text-xs text-[#5B4632] mt-0.5">
             Create, edit, activate/deactivate, and assign Category Gender (Female, Male, or All) to customize catalogue dropdowns.
           </p>
         </div>
@@ -294,7 +294,7 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
 
           <button
             onClick={handleOpenAdd}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4A373] via-[#B76E79] to-[#9E5863] text-white text-xs sm:text-sm font-semibold shadow-xs hover:brightness-105 active:scale-98 transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#94233F] to-[#7A1830] text-white text-xs sm:text-sm font-semibold shadow-xs hover:brightness-105 active:scale-98 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add New Category</span>
@@ -320,15 +320,15 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
 
       {/* 2. Add / Edit Category Form Modal / Card */}
       {isFormOpen && (
-        <div className="bg-[#FFF9FA] border border-[#F5D8E0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 animate-fadeIn">
-          <div className="flex items-center justify-between pb-2 border-b border-[#F0C9D3]">
-            <h4 className="font-heading font-bold text-sm sm:text-base text-[#1F1A1C] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#8B4F58]" />
+        <div className="bg-[#FAF4EA] border border-[#F4D9A0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 animate-fadeIn">
+          <div className="flex items-center justify-between pb-2 border-b border-[#F4D9A0]">
+            <h4 className="font-heading font-bold text-sm sm:text-base text-[#302218] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#7A1830]" />
               <span>{editingCategory ? `Edit Category: ${editingCategory.name}` : 'Add New Category'}</span>
             </h4>
             <button
               onClick={handleCloseForm}
-              className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white transition-colors cursor-pointer"
+              className="p-1 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -344,7 +344,7 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Category Name */}
               <div className="sm:col-span-1">
-                <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+                <label className="block text-xs font-semibold text-[#5B4632] mb-1">
                   Category Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -353,25 +353,25 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
                   placeholder="e.g. Anklets, Mangalsutra"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-1 focus:ring-[#B76E79]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-1 focus:ring-[#C8792C]"
                 />
               </div>
 
               {/* Category Gender (Category For) */}
               <div className="sm:col-span-1">
-                <label className="block text-xs font-semibold text-[#4A3F44] mb-1">
+                <label className="block text-xs font-semibold text-[#5B4632] mb-1">
                   Category For (Target Gender) <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={formGender}
                   onChange={(e) => setFormGender(e.target.value as CategoryGender)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#F0C9D3] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-1 focus:ring-[#B76E79]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#F4D9A0] bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-1 focus:ring-[#C8792C]"
                 >
                   <option value="Female">Female (Women's Jewellery)</option>
                   <option value="Male">Male (Men's Jewellery)</option>
                   <option value="All">All (Both Men & Women / Unisex)</option>
                 </select>
-                <p className="text-[10px] text-[#8B4F58] mt-1">
+                <p className="text-xs text-[#7A1830] mt-1">
                   Determines which products can select this category.
                 </p>
               </div>
@@ -383,19 +383,19 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
                     type="checkbox"
                     checked={formIsActive}
                     onChange={(e) => setFormIsActive(e.target.checked)}
-                    className="w-4 h-4 text-[#8B4F58] rounded-sm border-gray-300 focus:ring-[#B76E79]"
+                    className="w-4 h-4 text-[#7A1830] rounded-sm border-gray-300 focus:ring-[#C8792C]"
                   />
-                  <span className="text-xs font-semibold text-[#4A3F44]">
+                  <span className="text-xs font-semibold text-[#5B4632]">
                     Active (Visible in Product Forms)
                   </span>
                 </label>
-                <span className="text-[10px] text-gray-500 pl-6">
+                <span className="text-xs text-gray-500 pl-6">
                   {formIsActive ? 'Can be selected when adding products.' : 'Hidden from product forms.'}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F0C9D3]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#F4D9A0]">
               <button
                 type="button"
                 onClick={handleCloseForm}
@@ -406,7 +406,7 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-5 py-2 rounded-xl bg-[#8B4F58] hover:bg-[#9E5863] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded-xl bg-[#7A1830] hover:bg-[#611225] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-60"
               >
                 {isSaving ? 'Saving...' : editingCategory ? 'Update Category' : 'Save Category'}
               </button>
@@ -416,17 +416,17 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
       )}
 
       {/* 3. Search & Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white p-3 rounded-2xl border border-[#F5D8E0]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-white p-3 rounded-2xl border border-[#F4D9A0]">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs font-semibold text-[#6E6267] pr-1">Filter Gender:</span>
+          <span className="text-xs font-semibold text-[#5B4632] pr-1">Filter Gender:</span>
           {(['All', 'Female', 'Male'] as const).map((g) => (
             <button
               key={g}
               onClick={() => setFilterGender(g as any)}
               className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 filterGender === g
-                  ? 'bg-[#8B4F58] text-white shadow-xs'
-                  : 'bg-[#FFF8F9] text-[#5A4E53] hover:bg-[#FCECEF]'
+                  ? 'bg-[#7A1830] text-white shadow-xs'
+                  : 'bg-[#FAF4EA] text-[#5B4632] hover:bg-[#F5E8D3]'
               }`}
             >
               {g === 'All' ? 'All Genders' : g}
@@ -435,31 +435,31 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
         </div>
 
         <div className="relative sm:w-64">
-          <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search categories..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#F0C9D3] bg-[#FFFDFC] text-xs focus:outline-hidden focus:ring-1 focus:ring-[#B76E79]"
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#F4D9A0] bg-[#FFFDF9] text-xs focus:outline-hidden focus:ring-1 focus:ring-[#C8792C]"
           />
         </div>
       </div>
 
       {/* 4. Categories Table / Cards List */}
       {isLoading ? (
-        <div className="p-8 text-center text-xs text-[#8B4F58]">
+        <div className="p-8 text-center text-xs text-[#7A1830]">
           Loading jewellery categories...
         </div>
       ) : filteredCategories.length === 0 ? (
-        <div className="p-8 text-center bg-[#FFF8F9] rounded-2xl border border-[#F5D8E0]">
-          <p className="text-xs sm:text-sm text-[#6E6267]">No categories match your filters.</p>
+        <div className="p-8 text-center bg-[#FAF4EA] rounded-2xl border border-[#F4D9A0]">
+          <p className="text-xs sm:text-sm text-[#5B4632]">No categories match your filters.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-[#F5D8E0] overflow-hidden shadow-2xs">
+        <div className="bg-white rounded-2xl border border-[#F4D9A0] overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FFF5F8] text-[#8B4F58] border-b border-[#F5D8E0] font-semibold">
+              <thead className="bg-[#FAF4EA] text-[#7A1830] border-b border-[#F4D9A0] font-semibold">
                 <tr>
                   <th className="py-3 px-4">Category Name</th>
                   <th className="py-3 px-4">Category Gender</th>
@@ -472,26 +472,26 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
                 {filteredCategories.map((cat) => {
                   const assigned = getAssignedProducts(cat.name);
                   return (
-                    <tr key={cat.id} className="hover:bg-[#FFFDFD] transition-colors">
+                    <tr key={cat.id} className="hover:bg-[#FFFDF9] transition-colors">
                       {/* Name */}
-                      <td className="py-3.5 px-4 font-semibold text-[#1F1A1C]">
+                      <td className="py-3.5 px-4 font-semibold text-[#302218]">
                         {cat.name}
                       </td>
 
                       {/* Gender Badge */}
                       <td className="py-3.5 px-4">
                         {cat.gender === 'Female' && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-50 text-pink-700 border border-pink-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pink-50 text-pink-700 border border-pink-200">
                             Female (Women)
                           </span>
                         )}
                         {cat.gender === 'Male' && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                             Male (Men)
                           </span>
                         )}
                         {cat.gender === 'All' && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                             All (Unisex)
                           </span>
                         )}
@@ -500,27 +500,27 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
                       {/* Assigned Products Count */}
                       <td className="py-3.5 px-4">
                         {assigned.length > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8B4F58]">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#7A1830]">
                             <strong>{assigned.length}</strong> {assigned.length === 1 ? 'product' : 'products'}
-                            <span className="text-[10px] text-gray-400">
+                            <span className="text-xs text-gray-500">
                               ({assigned.map((p) => p.code).slice(0, 2).join(', ')}
                               {assigned.length > 2 ? '...' : ''})
                             </span>
                           </span>
                         ) : (
-                          <span className="text-[11px] text-gray-400">0 products</span>
+                          <span className="text-xs text-gray-500">0 products</span>
                         )}
                       </td>
 
                       {/* Status */}
                       <td className="py-3.5 px-4">
                         {cat.is_active ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                             <span>Active</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-600 bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full">
                             <XCircle className="w-3 h-3 text-gray-500" />
                             <span>Inactive</span>
                           </span>
@@ -544,7 +544,7 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
 
                           <button
                             onClick={() => handleOpenEdit(cat)}
-                            className="p-1.5 rounded-lg border border-[#F0C9D3] bg-[#FFF8F9] hover:bg-[#FCECEF] text-[#8B4F58] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[#F4D9A0] bg-[#FAF4EA] hover:bg-[#F5E8D3] text-[#7A1830] transition-colors cursor-pointer"
                             title="Edit category"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -591,14 +591,14 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
               <p>
                 <strong>{conflictWarning.affectedProducts.length}</strong> existing product(s) currently use this category with an incompatible Product Gender:
               </p>
-              <ul className="list-disc pl-5 space-y-1 text-[11px]">
+              <ul className="list-disc pl-5 space-y-1 text-xs">
                 {conflictWarning.affectedProducts.map((p) => (
                   <li key={p.id}>
                     <strong>{p.code}</strong>: {p.name} (Product Gender: <em>{p.gender}</em>)
                   </li>
                 ))}
               </ul>
-              <p className="text-[11px] text-amber-800 pt-1">
+              <p className="text-xs text-amber-800 pt-1">
                 <strong>Important:</strong> Existing products will NOT be deleted, detached, or have their Product Gender automatically changed. They will retain their category name.
               </p>
             </div>
@@ -649,7 +649,7 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-700 max-h-36 overflow-y-auto space-y-1">
                   {deleteDialog.assignedProducts.map((p) => (
                     <div key={p.id} className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-[#8B4F58]">{p.code}</span>
+                      <span className="font-mono font-bold text-[#7A1830]">{p.code}</span>
                       <span className="truncate max-w-[180px]">{p.name}</span>
                     </div>
                   ))}
@@ -671,7 +671,7 @@ export const AdminCategoryManager: React.FC<AdminCategoryManagerProps> = ({
                       void handleToggleActive(deleteDialog.category);
                       setDeleteDialog(null);
                     }}
-                    className="px-4 py-2 rounded-xl bg-[#8B4F58] hover:bg-[#9E5863] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#7A1830] hover:bg-[#611225] text-white text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Deactivate Instead
                   </button>

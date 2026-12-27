@@ -49,6 +49,18 @@ function createMockReqRes(options = {}) {
   return { req, res };
 }
 
+const CUSTOMER = {
+  customer_name: 'Test Buyer',
+  customer_phone: '9876543210',
+  shipping_address: '12 Test Street, Dhasa',
+  city: 'Dhasa',
+  pincode: '364740',
+};
+
+const settingsTable = (settings) => ({
+  select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: settings, error: null }) }) }),
+});
+
 describe('Vaidehi Imitation - Security Fixes Comprehensive Test Suite', () => {
   const originalEnv = { ...process.env };
   const origFrom = SupabaseClient.prototype.from;
@@ -163,12 +175,16 @@ describe('Vaidehi Imitation - Security Fixes Comprehensive Test Suite', () => {
           }),
         };
       }
+      if (table === 'store_settings') {
+        return settingsTable({ order_mode: 'online_checkout', razorpay_enabled: true });
+      }
       return origFrom.call(this, table);
     };
 
     const { req, res } = createMockReqRes({
       method: 'POST',
       body: {
+        ...CUSTOMER,
         items: [
           {
             product_id: 'sample-01', // trusted price is 2499
@@ -203,6 +219,7 @@ describe('Vaidehi Imitation - Security Fixes Comprehensive Test Suite', () => {
     const { req, res } = createMockReqRes({
       method: 'POST',
       body: {
+        ...CUSTOMER,
         items: [{ product_id: 'prod-abc', quantity: 1 }],
       },
     });
@@ -211,6 +228,42 @@ describe('Vaidehi Imitation - Security Fixes Comprehensive Test Suite', () => {
 
     assert.equal(res.statusCode, 503);
     assert.equal(res._json?.code, 'CATALOGUE_UNAVAILABLE');
+  });
+
+  it('Never starts a payment it could not confirm, or that the owner has switched off', async () => {
+    let created = 0;
+    mockRazorpayOrdersCreate = async () => {
+      created += 1;
+      return { id: 'order_x', amount: 100, currency: 'INR' };
+    };
+    process.env.RAZORPAY_KEY_ID = 'rzp_live_key123';
+    process.env.RAZORPAY_KEY_SECRET = 'live_secret_456';
+    process.env.SUPABASE_URL = 'https://fake-project.supabase.co';
+    process.env.VITE_SUPABASE_ANON_KEY = 'anon-key';
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_SERVICE_KEY;
+    const call = async (extra = {}) => {
+      const { req, res } = createMockReqRes({ body: { ...CUSTOMER, items: [{ product_id: 'p1', quantity: 1 }], ...extra } });
+      await createOrderHandler(req, res);
+      return res;
+    };
+
+    assert.equal((await call())._json.code, 'SERVICE_ROLE_KEY_REQUIRED');
+
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key';
+    for (const settings of [
+      { order_mode: 'whatsapp', razorpay_enabled: true },
+      { order_mode: 'online_checkout', razorpay_enabled: false },
+      null,
+    ]) {
+      SupabaseClient.prototype.from = () => settingsTable(settings);
+      assert.equal((await call())._json.code, 'ONLINE_PAYMENT_DISABLED');
+    }
+
+    for (const bad of [{ customer_phone: '123' }, { pincode: '000000' }, { customer_name: '' }, { shipping_address: 'x' }]) {
+      assert.equal((await call(bad))._json.code, 'INVALID_CUSTOMER_DETAILS');
+    }
+    assert.equal(created, 0);
   });
 
   it('Vector 3b: Server order confirmation strictly requires SUPABASE_SERVICE_ROLE_KEY', async () => {

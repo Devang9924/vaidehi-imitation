@@ -197,6 +197,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
+    // 4b. Customer details are needed to deliver the order, so check them before taking money
+    const phone = String(customer_phone).replace(/\D/g, '');
+    const detailsAreValid =
+      String(customer_name).trim().length >= 2 &&
+      String(customer_name).length <= 80 &&
+      /^[6-9]\d{9}$/.test(phone) &&
+      String(shipping_address).trim().length >= 8 &&
+      String(shipping_address).length <= 400 &&
+      String(city).length <= 60 &&
+      /^[1-9]\d{5}$/.test(String(pincode).trim()) &&
+      String(orderNotes).length <= 300;
+    if (!detailsAreValid) {
+      return res.status(400).json({
+        error: 'Please check your name, mobile number, full address and PIN code.',
+        code: 'INVALID_CUSTOMER_DETAILS',
+      });
+    }
+
     // 5. Trusted Server-Side Product Price Resolution (Security Rule #1 & Fix 1)
     // Never trust client-supplied unit_price, subtotal, shipping fee, or total.
     const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
@@ -210,6 +228,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ? 'Live store catalogue is temporarily unavailable. Database configuration is missing.'
           : 'Database connection configuration is missing on server. Cannot initialize order.',
         code: isLiveMode ? 'CATALOGUE_UNAVAILABLE' : 'DATABASE_CONFIG_MISSING',
+      });
+    }
+
+    // Without this key a payment could be taken but never confirmed, so stop before the customer pays
+    if (!serviceRoleKey) {
+      console.error('Online payment blocked: SUPABASE_SERVICE_ROLE_KEY is not set on the server.');
+      return res.status(503).json({
+        error: 'Online payment is not available right now. Please order on WhatsApp.',
+        code: 'SERVICE_ROLE_KEY_REQUIRED',
+      });
+    }
+
+    // The owner's switch in the admin panel decides, not only what the page shows
+    const { data: settings, error: settingsErr } = await createClient(supabaseUrl, supabaseKey, {
+      auth: { persistSession: false },
+    })
+      .from('store_settings')
+      .select('order_mode, razorpay_enabled')
+      .eq('id', 'default')
+      .maybeSingle();
+    if (settingsErr || settings?.order_mode !== 'online_checkout' || !settings.razorpay_enabled) {
+      return res.status(403).json({
+        error: 'Online payment is not available right now. Please order on WhatsApp.',
+        code: 'ONLINE_PAYMENT_DISABLED',
       });
     }
 
@@ -229,7 +271,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         if (dbErr && isLiveMode) {
           return res.status(503).json({
-            error: `Failed to query live store catalogue: ${dbErr.message}`,
+            error: 'Could not load the shop catalogue. Please try again.',
             code: 'CATALOGUE_QUERY_FAILED',
           });
         }
@@ -249,7 +291,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } catch (err: any) {
       if (isLiveMode) {
         return res.status(503).json({
-          error: `Live store catalogue error: ${err?.message || 'Database error'}`,
+          error: 'Could not load the shop catalogue. Please try again.',
           code: 'CATALOGUE_ERROR',
         });
       }
@@ -349,7 +391,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       {
         order_number: orderNumber,
         customer_name: String(customer_name).trim(),
-        customer_phone: String(customer_phone).trim(),
+        customer_phone: phone,
         shipping_address: String(shipping_address).trim(),
         city: String(city).trim(),
         state: String(state).trim() || 'Gujarat',
@@ -368,8 +410,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ]);
 
     if (insertErr) {
+      console.error('Order could not be saved before payment:', insertErr.message);
       return res.status(500).json({
-        error: `Failed to initialize pending order in database: ${insertErr.message}. Payment session cannot proceed.`,
+        error: 'Your order could not be started. You have not been charged. Please try again.',
         code: 'ORDER_INITIALIZATION_FAILED',
       });
     }

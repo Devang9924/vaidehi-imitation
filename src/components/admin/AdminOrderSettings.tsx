@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Sliders, 
   MessageCircle, 
@@ -14,7 +14,7 @@ import {
 
 } from 'lucide-react';
 import type { StoreSettings, OrderMode } from '../../types';
-import { updateStoreSettings, getCachedStoreSettings } from '../../lib/storeSettings';
+import { fetchStoreSettings, updateStoreSettings, getCachedStoreSettings } from '../../lib/storeSettings';
 
 interface AdminOrderSettingsProps {
   settings?: StoreSettings;
@@ -37,6 +37,20 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Start from what is saved now, not from what this browser remembers
+  useEffect(() => {
+    let isCurrent = true;
+    void fetchStoreSettings().then(({ settings }) => {
+      if (!isCurrent) return;
+      setOrderMode(settings.order_mode);
+      setRazorpayEnabled(settings.razorpay_enabled);
+      setCodEnabled(settings.cod_enabled);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   // Gateway Connection Diagnostic State
   const [isTestingGateway, setIsTestingGateway] = useState(false);
@@ -92,9 +106,13 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
   };
 
   const handleSave = async () => {
-    setIsSaving(true);
     setSaveSuccess(false);
     setSaveError(null);
+    if (orderMode === 'online_checkout' && !razorpayEnabled && !codEnabled) {
+      setSaveError('Please turn on Razorpay or Cash on Delivery first. Without one, customers cannot order.');
+      return;
+    }
+    setIsSaving(true);
 
     try {
       const { success, settings: updated, error } = await updateStoreSettings({
@@ -126,25 +144,25 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
     <div className="space-y-6 text-left">
       {/* Title & Description */}
       <div>
-        <div className="flex items-center gap-2 text-[#8B4F58] mb-1">
+        <div className="flex items-center gap-2 text-[#7A1830] mb-1">
           <Sliders className="w-5 h-5" />
           <span className="text-xs font-bold uppercase tracking-wider">
             Storefront Configuration
           </span>
         </div>
-        <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#1F1A1C]">
+        <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#302218]">
           Order & Payment Settings
         </h2>
-        <p className="text-xs sm:text-sm text-[#5A4E53] mt-1 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#5B4632] mt-1 leading-relaxed">
           Configure whether customers place orders directly via WhatsApp or use the website shopping cart & online checkout.
         </p>
       </div>
 
       {/* 1. Order Mode Selection */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#FFF8F9] border border-[#F5D8E0] space-y-4">
-        <h3 className="font-heading text-base font-bold text-[#1F1A1C] flex items-center justify-between">
+      <div className="p-5 sm:p-6 rounded-3xl bg-[#FAF4EA] border border-[#F4D9A0] space-y-4">
+        <h3 className="font-heading text-base font-bold text-[#302218] flex items-center justify-between">
           <span>A. Storefront Order Mode</span>
-          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-white border border-[#F0C9D3] text-[#8B4F58]">
+          <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-white border border-[#F4D9A0] text-[#7A1830]">
             Default: WhatsApp
           </span>
         </h3>
@@ -155,8 +173,8 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
           <label
             className={`p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
               orderMode === 'whatsapp'
-                ? 'border-[#8B4F58] bg-white shadow-xs'
-                : 'border-[#F0C9D3] bg-white/70 hover:bg-white'
+                ? 'border-[#7A1830] bg-white shadow-xs'
+                : 'border-[#F4D9A0] bg-white/70 hover:bg-white'
             }`}
           >
             <div>
@@ -165,7 +183,7 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
                   <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <MessageCircle className="w-4 h-4" />
                   </div>
-                  <span className="font-heading font-bold text-sm text-[#1F1A1C]">
+                  <span className="font-heading font-bold text-sm text-[#302218]">
                     Mode 1: WhatsApp Ordering
                   </span>
                 </div>
@@ -175,15 +193,15 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
                   value="whatsapp"
                   checked={orderMode === 'whatsapp'}
                   onChange={() => setOrderMode('whatsapp')}
-                  className="text-[#8B4F58] focus:ring-[#8B4F58] w-4 h-4 cursor-pointer"
+                  className="text-[#7A1830] focus:ring-[#7A1830] w-4 h-4 cursor-pointer"
                 />
               </div>
 
-              <p className="text-xs text-[#5A4E53] leading-relaxed">
+              <p className="text-xs text-[#5B4632] leading-relaxed">
                 Customers order and send inquiries through WhatsApp. Buy Now opens pre-filled WhatsApp messages with selected photo, price, and customer details.
               </p>
 
-              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-1.5 text-[11px] text-emerald-700 font-medium">
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
                 <Check className="w-3.5 h-3.5" />
                 <span>Safest default • Fully operational without payment gateway</span>
               </div>
@@ -194,17 +212,17 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
           <label
             className={`p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
               orderMode === 'online_checkout'
-                ? 'border-[#8B4F58] bg-white shadow-xs'
-                : 'border-[#F0C9D3] bg-white/70 hover:bg-white'
+                ? 'border-[#7A1830] bg-white shadow-xs'
+                : 'border-[#F4D9A0] bg-white/70 hover:bg-white'
             }`}
           >
             <div>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[#FFF0F3] text-[#8B4F58] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-[#FAF4EA] text-[#7A1830] flex items-center justify-center">
                     <ShoppingBag className="w-4 h-4" />
                   </div>
-                  <span className="font-heading font-bold text-sm text-[#1F1A1C]">
+                  <span className="font-heading font-bold text-sm text-[#302218]">
                     Mode 2: Online Checkout
                   </span>
                 </div>
@@ -214,15 +232,15 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
                   value="online_checkout"
                   checked={orderMode === 'online_checkout'}
                   onChange={() => setOrderMode('online_checkout')}
-                  className="text-[#8B4F58] focus:ring-[#8B4F58] w-4 h-4 cursor-pointer"
+                  className="text-[#7A1830] focus:ring-[#7A1830] w-4 h-4 cursor-pointer"
                 />
               </div>
 
-              <p className="text-xs text-[#5A4E53] leading-relaxed">
+              <p className="text-xs text-[#5B4632] leading-relaxed">
                 Enables website Shopping Cart drawer and dedicated Checkout page. Allows customers to buy multiple jewellery pieces at once.
               </p>
 
-              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-1.5 text-[11px] text-[#8B4F58] font-medium">
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center gap-1.5 text-xs text-[#7A1830] font-medium">
                 <Info className="w-3.5 h-3.5" />
                 <span>Requires enabled payment options (Razorpay or COD) below</span>
               </div>
@@ -233,12 +251,12 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
       </div>
 
       {/* 2. Payment Method Controls */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#FFF8F9] border border-[#F5D8E0] space-y-4">
+      <div className="p-5 sm:p-6 rounded-3xl bg-[#FAF4EA] border border-[#F4D9A0] space-y-4">
         <div>
-          <h3 className="font-heading text-base font-bold text-[#1F1A1C]">
+          <h3 className="font-heading text-base font-bold text-[#302218]">
             B. Payment Method Controls
           </h3>
-          <p className="text-xs text-[#5A4E53] mt-0.5">
+          <p className="text-xs text-[#5B4632] mt-0.5">
             Individual switches for each payment channel. Independent from the order mode.
           </p>
         </div>
@@ -246,17 +264,17 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
         <div className="space-y-4">
           
           {/* Razorpay Toggle */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#F0C9D3] space-y-3">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#F4D9A0] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center">
                   <CreditCard className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-xs sm:text-sm text-[#1F1A1C]">
+                  <h4 className="font-bold text-xs sm:text-sm text-[#302218]">
                     Razorpay Online Payments
                   </h4>
-                  <span className="text-[11px] text-gray-500">
+                  <span className="text-xs text-gray-500">
                     UPI (GPay/PhonePe), Credit & Debit Cards, NetBanking
                   </span>
                 </div>
@@ -270,7 +288,7 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
                   onChange={(e) => setRazorpayEnabled(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#8B4F58]"></div>
+                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#7A1830]"></div>
               </label>
             </div>
 
@@ -302,23 +320,23 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
             {/* Live Gateway Test Connection Button & Result */}
             <div className="pt-2 border-t border-gray-100 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[11px] text-gray-500">
+                <div className="text-xs text-gray-500">
                   Verify API Key & Secret authenticity directly against Razorpay servers:
                 </div>
                 <button
                   type="button"
                   onClick={handleTestGateway}
                   disabled={isTestingGateway}
-                  className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#1F1A1C] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#302218] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {isTestingGateway ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8B4F58]" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#7A1830]" />
                       <span>Testing Gateway...</span>
                     </>
                   ) : (
                     <>
-                      <Activity className="w-3.5 h-3.5 text-[#8B4F58]" />
+                      <Activity className="w-3.5 h-3.5 text-[#7A1830]" />
                       <span>Test Razorpay Connection</span>
                     </>
                   )}
@@ -343,7 +361,7 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
                   </div>
 
                   {testGatewayResult.hint && (
-                    <div className="text-[11px] pl-6 text-red-800/90 leading-relaxed bg-white/70 p-2 rounded-lg border border-red-200/60 mt-1">
+                    <div className="text-xs pl-6 text-red-800/90 leading-relaxed bg-white/70 p-2 rounded-lg border border-red-200/60 mt-1">
                       <strong>Action Required:</strong> {testGatewayResult.hint}
                     </div>
                   )}
@@ -353,17 +371,17 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
           </div>
 
           {/* Cash on Delivery (COD) Toggle */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#F0C9D3] space-y-2">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#F4D9A0] space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
                   <Banknote className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-xs sm:text-sm text-[#1F1A1C]">
+                  <h4 className="font-bold text-xs sm:text-sm text-[#302218]">
                     Cash on Delivery (COD)
                   </h4>
-                  <span className="text-[11px] text-gray-500">
+                  <span className="text-xs text-gray-500">
                     Customer pays courier upon physical delivery
                   </span>
                 </div>
@@ -377,11 +395,11 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
                   onChange={(e) => setCodEnabled(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#8B4F58]"></div>
+                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#7A1830]"></div>
               </label>
             </div>
 
-            <p className="text-[11px] text-gray-500 pl-10">
+            <p className="text-xs text-gray-500 pl-10">
               When disabled, Cash on Delivery is completely hidden from customers during checkout.
             </p>
           </div>
@@ -409,7 +427,7 @@ export const AdminOrderSettings: React.FC<AdminOrderSettingsProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="px-6 py-2.5 rounded-full bg-[#8B4F58] hover:bg-[#9E5863] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
+          className="px-6 py-2.5 rounded-full bg-[#7A1830] hover:bg-[#611225] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
         >
           {isSaving ? (
             <>

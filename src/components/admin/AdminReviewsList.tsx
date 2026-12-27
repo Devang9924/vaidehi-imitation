@@ -131,7 +131,7 @@ export const AdminReviewsList: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
         <div>
           <h3 className="font-heading text-lg font-bold text-gray-900 flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-[#8B4F58]" />
+            <MessageSquare className="w-5 h-5 text-[#7A1830]" />
             <span>Customer Reviews Moderation</span>
           </h3>
           <p className="text-xs text-gray-500">
@@ -155,7 +155,7 @@ export const AdminReviewsList: React.FC = () => {
           onClick={() => setFilter('all')}
           className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
             filter === 'all'
-              ? 'bg-[#8B4F58] text-white shadow-xs'
+              ? 'bg-[#7A1830] text-white shadow-xs'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
@@ -246,14 +246,14 @@ export const AdminReviewsList: React.FC = () => {
             return (
               <div
                 key={rev.id}
-                className="bg-white border border-gray-200 rounded-2xl p-4 shadow-2xs hover:border-[#F5B8C7] transition-colors space-y-3"
+                className="bg-white border border-gray-200 rounded-2xl p-4 shadow-2xs hover:border-[#F4D9A0] transition-colors space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm text-gray-900">
                       {rev.customer_name}
                     </span>
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-xs text-gray-500">
                       • {new Date(rev.created_at).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -265,17 +265,17 @@ export const AdminReviewsList: React.FC = () => {
                   {/* Status Badge */}
                   <div>
                     {rev.status === 'pending' && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                         Pending Moderation
                       </span>
                     )}
                     {rev.status === 'approved' && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
                         Approved (Visible)
                       </span>
                     )}
                     {rev.status === 'rejected' && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">
                         Rejected (Hidden)
                       </span>
                     )}
@@ -295,15 +295,15 @@ export const AdminReviewsList: React.FC = () => {
                         }`}
                       />
                     ))}
-                    <span className="text-[11px] text-gray-500 font-medium pl-1">
+                    <span className="text-xs text-gray-500 font-medium pl-1">
                       {rev.rating}/5
                     </span>
                   </div>
 
                   {/* Associated Product Badge */}
                   {linkedProduct && (
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#8B4F58] bg-[#FFF0F3] border border-[#F5B8C7] px-2.5 py-1 rounded-lg w-fit">
-                      <Tag className="w-3 h-3 text-[#B76E79]" />
+                    <div className="flex items-center gap-1.5 text-xs text-[#7A1830] bg-[#FAF4EA] border border-[#F4D9A0] px-2.5 py-1 rounded-lg w-fit">
+                      <Tag className="w-3 h-3 text-[#C8792C]" />
                       <span>
                         <strong>Associated Product:</strong> {linkedProduct}
                       </span>
