@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, MessageCircle, ShoppingBag, Share2, Check, Loader2, ChevronLeft, ChevronRight, Link2 } from 'lucide-react';
+import { X, MessageCircle, ShoppingBag, Share2, Check, Loader2, Link2, Maximize2, Minimize2 } from 'lucide-react';
 import type { Product, OrderMode } from '../types';
 import {
   formatINR,
@@ -9,7 +9,7 @@ import {
 } from '../lib/whatsapp';
 import { FALLBACK_IMAGE } from '../lib/image';
 import { useSheet } from '../lib/useSheet';
-import { SmartImage } from './SmartImage';
+import { PhotoSlider, scrollToPhoto } from './PhotoSlider';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -32,6 +32,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
+  const [isPhotoOnly, setIsPhotoOnly] = useState(false);
   const galleryRef = useRef<HTMLDivElement>(null);
   const { isClosing, close, closeButtonRef } = useSheet(Boolean(product), onClose);
 
@@ -39,9 +40,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   useEffect(() => {
     setActiveImageIndex(initialImageIndex);
     setAddedToBag(false);
-    const gallery = galleryRef.current;
-    if (gallery) gallery.scrollLeft = initialImageIndex * gallery.clientWidth;
+    setIsPhotoOnly(false);
+    scrollToPhoto(galleryRef.current, initialImageIndex, 'instant');
   }, [productId, initialImageIndex]);
+
+  // The frame changes size when the details are hidden: stay on the same photo
+  const togglePhotoOnly = () => {
+    const index = activeImageIndex;
+    setIsPhotoOnly((prev) => !prev);
+    requestAnimationFrame(() => scrollToPhoto(galleryRef.current, index, 'instant'));
+  };
 
   // Keep the address in step with the chosen photo, so shared links and refresh open it
   useEffect(() => {
@@ -56,19 +64,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const selectedImageUrl = images[activeImageIndex] || images[0];
   const discount = getDiscountPercentage(product.original_price, product.selling_price);
   const isCheckout = orderMode === 'online_checkout';
-
-  const goToPhoto = (index: number) => {
-    const gallery = galleryRef.current;
-    const next = (index + images.length) % images.length;
-    gallery?.scrollTo({ left: next * gallery.clientWidth, behavior: 'smooth' });
-  };
-
-  const handleGalleryScroll = () => {
-    const gallery = galleryRef.current;
-    if (!gallery?.clientWidth) return;
-    const index = Math.round(gallery.scrollLeft / gallery.clientWidth);
-    setActiveImageIndex(Math.min(images.length - 1, Math.max(0, index)));
-  };
 
   const handleCopyLink = async () => {
     try {
@@ -97,29 +92,31 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   };
 
   return (
-    <div className={`sheet ${isClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-label={product.name}>
-      <div className="sheet-photo">
-        <div ref={galleryRef} className="gallery" onScroll={handleGalleryScroll}>
-          {images.map((url, i) => (
-            <SmartImage
-              key={url}
-              src={url}
-              size={1200}
-              alt={`${product.name}, photo ${i + 1} of ${images.length}`}
-              loading={i === activeImageIndex ? 'eager' : 'lazy'}
-            />
-          ))}
-        </div>
-        {images.length > 1 && (
-          <>
-            <button type="button" onClick={() => goToPhoto(activeImageIndex - 1)} className="icon-btn glass-bar !hidden md:!grid absolute left-3 top-1/2 -translate-y-1/2" aria-label="Previous photo">
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button type="button" onClick={() => goToPhoto(activeImageIndex + 1)} className="icon-btn glass-bar !hidden md:!grid absolute right-3 top-1/2 -translate-y-1/2" aria-label="Next photo">
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </>
-        )}
+    <div className={`sheet sheet-product ${isPhotoOnly ? 'is-photo-only' : ''} ${isClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-label={product.name}>
+      <div className="sheet-photo" onClick={togglePhotoOnly}>
+        <PhotoSlider
+          key={product.id}
+          images={images}
+          name={product.name}
+          size={1200}
+          index={activeImageIndex}
+          onIndexChange={setActiveImageIndex}
+          loadNext
+          scrollerRef={galleryRef}
+          eager
+        />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            togglePhotoOnly();
+          }}
+          className={`glass-bar tap absolute z-[3] bottom-3 right-3.5 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center gap-2 text-sm font-semibold text-[#7A1830] cursor-pointer ${isPhotoOnly ? 'px-4' : ''}`}
+          aria-label={isPhotoOnly ? 'Show details' : 'See photo full screen'}
+        >
+          {isPhotoOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-5 h-5" />}
+          {isPhotoOnly && 'Show details'}
+        </button>
       </div>
 
       <div className="absolute z-10 top-4 inset-x-3.5 md:top-6 md:inset-x-6 flex items-center justify-between pointer-events-none [&>*]:pointer-events-auto">
@@ -159,16 +156,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           )}
         </p>
 
-        <div className="grid grid-cols-2 gap-2 my-3.5 text-[12.5px] text-[#5B4632]">
-          <div className="glass-card !shadow-none rounded-[18px] px-3 py-2.5">
-            <strong className="block text-[14.5px] text-[#302218]">{product.category}</strong>Category
-          </div>
-          <div className="glass-card !shadow-none rounded-[18px] px-3 py-2.5">
-            <strong className="block text-[14.5px] text-[#302218]">{product.in_stock ? 'In stock' : 'Please ask'}</strong>Availability
-          </div>
-        </div>
-
-        <div className="flex gap-2.5">
+        <div className="flex gap-2.5 mt-3">
           {isCheckout ? (
             <button type="button" onClick={handleAddToBag} className="lux-btn lux-line flex-1 !px-3">
               {addedToBag ? <Check /> : <ShoppingBag />}
@@ -192,8 +180,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </button>
         </div>
 
+        <div className="grid grid-cols-2 gap-2 my-3.5 text-[12.5px] text-[#5B4632]">
+          <div className="glass-card !shadow-none rounded-[18px] px-3 py-2.5">
+            <strong className="block text-[14.5px] text-[#302218]">{product.category}</strong>Category
+          </div>
+          <div className="glass-card !shadow-none rounded-[18px] px-3 py-2.5">
+            <strong className="block text-[14.5px] text-[#302218]">{product.in_stock ? 'In stock' : 'Please ask'}</strong>Availability
+          </div>
+        </div>
+
         {product.description && (
-          <p className="mt-4 text-sm leading-relaxed text-[#5B4632] whitespace-pre-line">{product.description}</p>
+          <p className="text-sm leading-relaxed text-[#5B4632] whitespace-pre-line">{product.description}</p>
         )}
         <p className="mt-3 text-[13px] leading-relaxed text-[#5B4632]">
           {isCheckout

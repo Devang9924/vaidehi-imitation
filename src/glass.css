@@ -233,7 +233,8 @@ html {
 /* --- Swipe rail --- */
 .rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px max(16px, calc(50vw - 141px)) 30px; }
 .rail::-webkit-scrollbar { display: none; }
-.rail-card { flex: 0 0 282px; height: 392px; scroll-snap-align: center; border-radius: 34px; }
+.rail-card { flex: 0 0 282px; display: flex; flex-direction: column; justify-content: flex-start; scroll-snap-align: center; border-radius: 34px; background: linear-gradient(140deg, rgba(255, 255, 255, 0.2), rgba(96, 16, 36, 0.5) 60%, rgba(48, 10, 20, 0.6)); }
+.rail-photo { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 33px 33px 26px 26px; overflow: hidden; }
 
 @media (min-width: 1024px) {
   .rail { padding-inline: 32px; scroll-padding-inline: 32px; gap: 20px; }
@@ -242,9 +243,22 @@ html {
 
 /* --- Product card --- */
 .pcard { position: relative; border-radius: 28px; padding: 6px; display: flex; flex-direction: column; cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s var(--ease-lux), box-shadow 0.5s; }
-.pcard-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 23px; background: #F5E8D3; }
-.pcard-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 0.9s var(--ease-lux), opacity 0.5s; }
-.pcard-photo .alt-photo { opacity: 0; }
+.pcard-photo { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 23px; background: #F5E8D3; }
+
+/* --- Whole photos: never cropped, on cards and product pages --- */
+.full-photo { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.full-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: scale 0.9s var(--ease-lux); }
+.full-photo .full-photo-fill { object-fit: cover; filter: blur(16px) brightness(0.92); scale: 1.18; }
+
+.photo-slider { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.photo-slider::-webkit-scrollbar { display: none; }
+.photo-slide { flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; background: #F5E8D3; }
+
+.photo-count { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; line-height: 1; color: #fff; background: rgba(48, 34, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.35); font-variant-numeric: tabular-nums; pointer-events: none; }
+.photo-steps { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 5px; display: flex; gap: 4px; pointer-events: none; }
+.photo-steps i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 3px rgba(48, 34, 24, 0.6); transition: background-color 0.3s; }
+.photo-steps .is-on { background: #7A1830; }
+.photo-arrow { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; width: 38px; height: 38px; border-radius: 50%; display: none; place-items: center; cursor: pointer; color: #7A1830; background: rgba(255, 253, 249, 0.9); box-shadow: 0 4px 12px -4px rgba(48, 34, 24, 0.5); opacity: 0; transition: opacity 0.3s, background-color 0.3s; }
 
 /* --- Bottom bar and filter bar --- */
 .nav-item { display: grid; place-items: center; align-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; border-radius: 28px; color: #5B4632; cursor: pointer; transition: background-color 0.4s var(--ease-lux), color 0.3s, scale 0.3s var(--ease-lux); }
@@ -269,15 +283,23 @@ html {
 @keyframes sheetGone { to { opacity: 0; } }
 @keyframes sheetPhoto { from { transform: scale(1.1); } }
 
-.gallery { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.gallery::-webkit-scrollbar { display: none; }
-.gallery img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; }
+/* Product sheet on a phone: photo on top, details under it, nothing covered */
+@media (max-width: 767px) {
+  .sheet-product { display: flex; flex-direction: column; }
+  .sheet-product .sheet-photo { position: relative; inset: auto; flex: 1 1 0; min-height: 0; height: auto; }
+  .sheet-product .sheet-panel { position: relative; left: auto; right: auto; bottom: auto; flex: none; margin: 8px 8px max(8px, env(safe-area-inset-bottom)); max-height: 43%; padding-top: 10px; }
+  .sheet-product .sheet-grab { margin-bottom: 10px; }
+}
+.sheet-product .sheet-photo { cursor: zoom-in; }
+.is-photo-only .sheet-photo { cursor: zoom-out; }
+.is-photo-only .sheet-panel { display: none; }
 
 @media (min-width: 768px) {
   .sheet { background-color: #f6e3c3; display: grid; place-items: center; }
   .sheet-photo { inset: 6vh auto 6vh max(4vw, calc(50% - 560px)); width: min(44vw, 540px); height: auto; border-radius: 32px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(48, 34, 24, 0.6); }
   .sheet-panel, .sheet-panel.is-tall { left: auto; right: max(4vw, calc(50% - 560px)); bottom: auto; top: 50%; translate: 0 -50%; width: min(44vw, 520px); max-height: 88vh; padding: 28px; }
   .sheet-grab { display: none; }
+  .is-photo-only .sheet-photo { inset: 3vh 4vw; width: auto; }
 }
 
 .glass-input { width: 100%; min-height: 48px; border-radius: 18px; padding: 0 16px; font-size: 16px; color: #302218; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: inset 0 1px 3px rgba(91, 70, 50, 0.18); }
@@ -301,8 +323,10 @@ html {
   .tilt:hover { box-shadow: 0 30px 46px -22px rgba(91, 70, 50, 0.7); }
   .tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(244, 217, 160, 0.42), transparent 70%); }
   .tilt:hover::after { opacity: 1; }
-  .pcard:hover .pcard-photo img { scale: 1.06; }
-  .pcard:hover .alt-photo { opacity: 1; }
+  .pcard:hover .full-photo img:not(.full-photo-fill) { scale: 1.04; }
+  .photo-arrow { display: grid; }
+  :is(.pcard-photo, .sheet-photo):hover .photo-arrow, .photo-arrow:focus-visible { opacity: 1; }
+  .photo-arrow:hover { background: #F4D9A0; }
   .lift { transition: translate 0.45s var(--ease-lux), box-shadow 0.45s; }
   .lift:hover { translate: 0 -6px; box-shadow: 0 26px 40px -22px rgba(91, 70, 50, 0.6); }
 }

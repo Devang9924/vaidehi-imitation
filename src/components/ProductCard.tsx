@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Check, MessageCircle, ShoppingBag } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Images, MessageCircle, ShoppingBag } from 'lucide-react';
 import type { Product, OrderMode } from '../types';
 import { formatINR, getDiscountPercentage, shareWithImageFileOrFallback } from '../lib/whatsapp';
 import { FALLBACK_IMAGE } from '../lib/image';
-import { SmartImage } from './SmartImage';
+import { PhotoSlider, scrollToPhoto } from './PhotoSlider';
 
 interface ProductCardProps {
   product: Product;
@@ -20,33 +20,89 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   orderMode = 'whatsapp',
   onAddToCart,
 }) => {
-  const [showSecondPhoto, setShowSecondPhoto] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [isOnScreen, setIsOnScreen] = useState(false);
+  const photoRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const isHoverPreview = useRef(false);
   const [justAdded, setJustAdded] = useState(false);
   const discount = getDiscountPercentage(product.original_price, product.selling_price);
-  const [photo = FALLBACK_IMAGE, secondPhoto] = product.images ?? [];
+  const images = product.images?.length ? product.images : [FALLBACK_IMAGE];
+  const hasMore = images.length > 1;
+
+  // Fetch the second photo only once the card is really being looked at
+  useEffect(() => {
+    if (!hasMore || !photoRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setIsOnScreen(true);
+        observer.disconnect();
+      },
+      { threshold: 0.6 }
+    );
+    observer.observe(photoRef.current);
+    return () => observer.disconnect();
+  }, [hasMore]);
+
+  // The hover preview moves by itself, so it does not count as the customer's choice
+  const chosenIndex = () => (isHoverPreview.current ? 0 : photoIndex);
 
   const handleSideAction = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    const index = chosenIndex();
     if (orderMode === 'online_checkout') {
-      onAddToCart?.(product, photo, 0);
+      onAddToCart?.(product, images[index], index);
       setJustAdded(true);
       setTimeout(() => setJustAdded(false), 1800);
       return;
     }
-    await shareWithImageFileOrFallback({ product, selectedImageUrl: photo, imageIndex: 0, actionType: 'inquiry' });
+    await shareWithImageFileOrFallback({ product, selectedImageUrl: images[index], imageIndex: index, actionType: 'inquiry' });
   };
 
   return (
     <article className="rise">
       <div
         className="pcard glass-card tilt h-full"
-        onClick={() => onViewDetails(product, 0)}
-        // The second photo is only downloaded when a mouse reaches the card
-        onPointerEnter={(e) => e.pointerType === 'mouse' && setShowSecondPhoto(true)}
+        onClick={() => onViewDetails(product, chosenIndex())}
+        // With a mouse, resting on the card slides to the second photo and back
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'mouse' || !hasMore || photoIndex !== 0) return;
+          isHoverPreview.current = true;
+          scrollToPhoto(scrollerRef.current, 1);
+        }}
+        onPointerLeave={() => {
+          if (!isHoverPreview.current) return;
+          isHoverPreview.current = false;
+          scrollToPhoto(scrollerRef.current, 0);
+        }}
       >
-        <div className="pcard-photo sheen">
-          <SmartImage src={photo} size={480} alt={`${product.name}, code ${product.code}`} />
-          {showSecondPhoto && secondPhoto && <SmartImage src={secondPhoto} size={480} alt="" loading="eager" className="alt-photo" />}
+        <div ref={photoRef} className="pcard-photo sheen">
+          <PhotoSlider
+            images={images}
+            name={product.name}
+            size={480}
+            index={photoIndex}
+            onIndexChange={setPhotoIndex}
+            loadNext={isOnScreen}
+            scrollerRef={scrollerRef}
+            onArrow={() => {
+              isHoverPreview.current = false;
+            }}
+          />
+          {hasMore && (
+            <>
+              <span className="photo-count" aria-label={`Photo ${photoIndex + 1} of ${images.length}`}>
+                <Images className="w-3.5 h-3.5" aria-hidden="true" />
+                {photoIndex + 1}/{images.length}
+              </span>
+              <span className="photo-steps" aria-hidden="true">
+                {images.map((_, i) => (
+                  <i key={i} className={i === photoIndex ? 'is-on' : ''} />
+                ))}
+              </span>
+            </>
+          )}
           <div className="absolute z-[2] top-2 left-2 flex flex-col items-start gap-1 text-xs font-semibold text-white">
             {discount > 0 && (
               <span className="px-2.5 py-1.5 leading-none rounded-2xl bg-[#7A1830]/80 border border-white/35">{discount}% off</span>
@@ -67,7 +123,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               className="text-left cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
-                onViewDetails(product, 0);
+                onViewDetails(product, chosenIndex());
               }}
             >
               {product.name}
@@ -87,7 +143,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onBuyNow(product, photo, 0);
+              const index = chosenIndex();
+              onBuyNow(product, images[index], index);
             }}
             className="lux-btn lux-wine flex-1 !min-h-[44px] !px-2 !text-sm"
           >

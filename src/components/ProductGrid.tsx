@@ -58,7 +58,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="glass-card rounded-[28px] p-3 space-y-3 sm:space-y-4 animate-pulse">
-              <div className="aspect-4/5 bg-[#F5E8D3] rounded-xl sm:rounded-2xl w-full" />
+              <div className="aspect-3/4 bg-[#F5E8D3] rounded-xl sm:rounded-2xl w-full" />
               <div className="h-4 bg-[#FAF4EA] rounded-md w-3/4" />
               <div className="h-3 bg-[#FAF4EA] rounded-md w-1/2" />
               <div className="h-8 bg-[#FAF4EA] rounded-xl w-full" />

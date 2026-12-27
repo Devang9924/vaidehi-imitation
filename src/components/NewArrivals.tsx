@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
+import { Images } from 'lucide-react';
 import type { Product } from '../types';
 import { formatINR, getDiscountPercentage } from '../lib/whatsapp';
 import { FALLBACK_IMAGE } from '../lib/image';
-import { SmartImage } from './SmartImage';
+import { FullPhoto } from './FullPhoto';
 
 interface NewArrivalsProps {
   products: Product[];
@@ -24,8 +25,16 @@ export const NewArrivals: React.FC<NewArrivalsProps> = ({ products, onViewDetail
           const discount = getDiscountPercentage(p.original_price, p.selling_price);
           return (
             <button key={p.id} type="button" onClick={() => onViewDetails(p)} className="tile sheen rail-card">
-              <SmartImage src={p.images?.[0] || FALLBACK_IMAGE} size={828} alt="" />
-              <span className="tile-label glass-wine !left-2.5 !right-2.5 !bottom-2.5 !rounded-[26px] !px-4 !py-3.5">
+              <span className="rail-photo">
+                <FullPhoto src={p.images?.[0] || FALLBACK_IMAGE} size={828} alt="" />
+                {p.images?.length > 1 && (
+                  <span className="photo-count">
+                    <Images className="w-3.5 h-3.5" aria-hidden="true" />
+                    {p.images.length} photos
+                  </span>
+                )}
+              </span>
+              <span className="block px-4 py-3.5">
                 <span className="block font-heading font-semibold text-2xl leading-tight line-clamp-1">{p.name}</span>
                 <span className="flex items-baseline gap-2 mt-1 font-bold text-[19px] tabular-nums">
                   {formatINR(p.selling_price)}
